@@ -2,466 +2,840 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>抽牌翻牌</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#030308">
+<title>富士山下 · 樱花抽卡</title>
 <style>
-*{
-  box-sizing:border-box;
-  font-family:system-ui,"Microsoft YaHei",sans-serif;
-  margin:0;
-  padding:0;
-}
-
-body{
-  background:#050505;
-  color:#fff;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  padding:40px 16px;
-  min-height:100vh;
-  position:relative;
-  overflow:hidden;
-}
-
-.tip{
-  font-size:20px;
-  margin-bottom:30px;
-  color:#f0d070;
-  text-shadow:0 0 8px #d4af3788;
-  text-align:center;
-  min-height:28px;
-}
-
-.record-box{
-  width:100%;
-  max-width:420px;
-  background:rgba(20,20,20,0.9);
-  border:2px solid #d4af37;
-  border-radius:20px;
-  padding:20px;
-  box-shadow:0 0 22px #b8860b44;
-}
-
-.record-title{
-  text-align:center;
-  color:#d4af37;
-  font-size:19px;
-  font-weight:bold;
-  margin-bottom:16px;
-}
-
-.record-list{
-  display:flex;
-  gap:12px;
-  justify-content:center;
-  flex-wrap:wrap;
-}
-
-.record-item{
-  width:74px;
-  height:94px;
-  border-radius:14px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  font-size:14px;
-  color:#fff;
-  background:#222;
-  border:2px solid #444;
-  opacity:0.38;
-  transition:0.3s;
-  cursor:pointer;
-  user-select:none;
-  position:relative;
-  overflow:hidden;
-}
-.record-item.clickable{
-  opacity:0.85;
-  border-color:#ffaa00;
-  box-shadow:0 0 10px #ffaa0055;
-}
-.record-item.clickable:active{
-  transform:scale(0.94);
-}
-.record-item.active{
-  opacity:1;
-  border-color:#d4af37;
-  box-shadow:0 0 12px #d4af3766;
-  cursor:default;
-}
-
-.record-item.red{
-  background:linear-gradient(145deg,#991111,#cc2222);
-  border-color:#ff4444;
-}
-.record-item.green{
-  background:linear-gradient(145deg,#117711,#22aa22);
-  border-color:#44dd44;
-}
-.record-item.void{
-  background:#111;
-  color:#aaaaaa;
-  border:2px dashed #888;
-}
-
-.record-num{
-  font-size:26px;
-  font-weight:bold;
-  margin-bottom:5px;
-}
-
-button{
-  margin-top:32px;
-  padding:14px 32px;
-  font-size:17px;
-  border-radius:12px;
-  border:2px solid #d4af37;
-  background:#111;
-  color:#d4af37;
-  cursor:pointer;
-  transition:0.3s;
-}
-button:active{
-  transform:scale(0.96);
-  background:#222;
-}
-
-/* 神龙出金特效层 */
-.dragon-effect{
-  position:fixed;
-  top:0;
-  left:0;
-  width:100%;
-  height:100%;
-  pointer-events:none;
-  z-index:999;
-  display:none;
-  overflow:hidden;
-}
-
-.dragon{
-  position:absolute;
-  width:180px;
-  height:180px;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%) scale(0) rotate(0deg);
-  font-size:160px;
-  animation:dragonFly 1.4s ease-out forwards;
-}
-
-.dragon-trail{
-  position:absolute;
-  width:100px;
-  height:100px;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%) scale(0);
-  background:radial-gradient(circle,#ffd700,#ff8800,transparent);
-  border-radius:50%;
-  filter:blur(30px);
-  animation:dragonTrail 1.2s ease-out forwards;
-}
-
-.gold-confetti{
-  position:absolute;
-  width:10px;
-  height:16px;
-  background:linear-gradient(120deg,#ffef88,#ffd700,#cc9900);
-  border-radius:2px;
-  opacity:0;
-  animation:confettiFall 1.5s ease-in forwards;
-}
-
-.gold-coin{
-  position:absolute;
-  width:28px;
-  height:28px;
-  background:radial-gradient(circle at 35% 35%,#ffef88,#ffd700,#cc9900);
-  border-radius:50%;
-  box-shadow:0 0 12px #ffd700;
-  opacity:0;
-  animation:coinBounce 1.2s ease-out forwards;
-}
-
-.shake-layer{
-  position:absolute;
-  top:0;
-  left:0;
-  width:100%;
-  height:100%;
-  animation:screenShake 0.6s ease-out;
-}
-
-@keyframes dragonFly{
-  0%{
-    transform:translate(-50%,-50%) scale(0) rotate(0deg);
-    opacity:0;
+  :root {
+    --ink-1: #f5f5fa; --ink-2: #b8b8d0; --ink-3: #7a7a9c;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-cinema: cubic-bezier(0.16, 1, 0.3, 1);
   }
-  30%{
-    transform:translate(-50%,-50%) scale(1.3) rotate(-10deg);
-    opacity:1;
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    height: 100vh; height: 100dvh; overflow: hidden;
+    background: #030308; color: var(--ink-1);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; user-select: none; touch-action: manipulation;
+    display: flex; align-items: center; justify-content: center;
   }
-  60%{
-    transform:translate(-50%,-50%) scale(1.6) rotate(10deg);
-  }
-  100%{
-    transform:translate(-50%,-50%) scale(2) rotate(0deg) translateY(-30px);
-    opacity:0;
-  }
-}
 
-@keyframes dragonTrail{
-  0%{
-    transform:translate(-50%,-50%) scale(0);
-    opacity:0;
+  /* ================= 真实感富士山背景 ================= */
+  .bg-sky {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(180deg, #2b4174 0%, #586ba5 35%, #c99db1 70%, #fbd4d4 100%);
   }
-  50%{
-    transform:translate(-50%,-50%) scale(3);
-    opacity:0.9;
+  
+  .fuji {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1;
+    width: 100%; height: 52vh; min-height: 300px;
+    pointer-events: none;
+    filter: drop-shadow(0 -4px 30px rgba(20, 20, 50, 0.4));
   }
-  100%{
-    transform:translate(-50%,-50%) scale(5);
-    opacity:0;
-  }
-}
+  .fuji svg { width: 100%; height: 100%; display: block; }
 
-@keyframes confettiFall{
-  0%{
-    transform:translateY(-20px) rotate(0deg);
-    opacity:1;
+  /* 前景花树层 */
+  .tree-layer {
+    position: fixed; inset: 0; z-index: 4; pointer-events: none;
   }
-  100%{
-    transform:translateY(100vh) rotate(360deg);
-    opacity:0;
+  .tree-svg {
+    position: absolute; width: 70vw; height: 70vw; max-width: 600px; max-height: 600px;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.4));
   }
-}
+  .tree-left { top: -8%; left: -15%; }
+  .tree-right { top: 0%; right: -20%; transform: scaleX(-1); }
+  .tree-bottom { bottom: -15%; left: -10%; width: 120vw; height: 50vh; max-width: none; max-height: none; }
 
-@keyframes coinBounce{
-  0%{
-    transform:translateY(0) scale(0);
-    opacity:1;
+  /* 飘落花瓣 Canvas */
+  #sakura-canvas {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none; display: block;
   }
-  50%{
-    transform:translateY(-120px) scale(1.2);
-  }
-  100%{
-    transform:translateY(40px) scale(0.8);
-    opacity:0;
-  }
-}
 
-@keyframes screenShake{
-  0%,100%{
-    transform:translateX(0);
+  /* ================= 特效与 UI 层 ================= */
+  .light-pillar {
+    position: fixed; left: 50%; bottom: 0; z-index: 30; width: 240px; height: 0; transform: translateX(-50%);
+    background: linear-gradient(to top, rgba(255,230,150,0) 0%, rgba(255,230,150,0.4) 30%, rgba(255,245,220,0.95) 70%, #fff 100%);
+    filter: blur(12px); opacity: 0; border-radius: 50% 50% 0 0; will-change: height, opacity;
   }
-  20%{
-    transform:translateX(-4px);
+  .light-pillar.green { background: linear-gradient(to top, rgba(120,255,180,0) 0%, rgba(120,255,180,0.4) 30%, rgba(200,255,230,0.95) 70%, #fff 100%); }
+
+  .stage {
+    position: relative; z-index: 40; width: 100%; max-width: 780px;
+    padding: calc(env(safe-area-inset-top) + 40px) 0 env(safe-area-inset-bottom);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: clamp(16px, 4vh, 36px);
   }
-  40%{
-    transform:translateX(4px);
+  .head { text-align: center; padding: 0 16px; }
+  .title {
+    font-size: clamp(24px, 7vw, 42px); font-weight: 900; letter-spacing: .14em;
+    background: linear-gradient(180deg, #fffdf5 0%, #fff0b8 22%, #ffd45e 46%, #ff9d00 72%, #fff6d0 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 16px rgba(255, 185, 50, 0.6));
   }
-  60%{
-    transform:translateX(-3px);
+  .sub { margin-top: 10px; font-size: clamp(11px, 3.2vw, 13px); color: #fff; letter-spacing: .24em; font-weight: 600; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+
+  .mode-switch {
+    position: relative; display: flex;
+    width: clamp(160px, 46vw, 220px); height: clamp(40px, 10.5vw, 48px);
+    background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 4px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    transition: opacity .35s;
   }
-  80%{
-    transform:translateX(3px);
+  .mode-switch.disabled { opacity: .4; pointer-events: none; }
+  .mode-thumb {
+    position: absolute; top: 4px; left: 4px; width: calc(50% - 4px); height: calc(100% - 8px);
+    border-radius: 999px; background: linear-gradient(180deg, #ffe796 0%, #ffc53d 50%, #e08a00 100%);
+    box-shadow: 0 2px 10px rgba(255,180,40,0.5); transition: transform .42s var(--ease-spring), background .42s;
   }
-}
+  .mode-switch[data-mode="empty"] .mode-thumb {
+    transform: translateX(100%); background: linear-gradient(180deg, #ffc8dc 0%, #ff7aa0 50%, #c43058 100%);
+  }
+  .mode-opt {
+    position: relative; z-index: 2; flex: 1; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(13px, 3.7vw, 16px); font-weight: 800; color: #aaa; background: none; border: none; cursor: pointer; transition: color .3s;
+  }
+  .mode-opt.active { color: #2a1500; text-shadow: 0 1px 0 rgba(255,255,255,0.4); }
+
+  .cards {
+    --w: clamp(56px, 17vw, 108px);
+    display: flex; gap: clamp(5px, 1.8vw, 14px);
+    justify-content: center; align-items: center; padding: 0 8px; position: relative;
+    perspective: 1200px;
+  }
+  .card {
+    width: var(--w); height: calc(var(--w) * 1.56);
+    font-size: calc(var(--w) * 0.19); position: relative;
+    transform-style: preserve-3d; will-change: transform, opacity;
+    animation: cardIn .8s var(--ease-spring) backwards;
+  }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(30px) scale(.82); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  
+  .card.spotlight { z-index: 45; } 
+  .cards.dim .card:not(.spotlight) { opacity: .15; filter: blur(3px) saturate(.5); transform: scale(.85); transition: all 0.4s; }
+
+  .card-inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform .68s var(--ease-spring);
+  }
+  .card.flipped .card-inner { transform: rotateY(180deg); }
+
+  .face {
+    position: absolute; inset: 0; border-radius: calc(var(--w) * 0.15);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+
+  .front {
+    background: linear-gradient(160deg, #1e1838 0%, #12102a 48%, #0a0818 100%);
+    border: 1px solid rgba(160,140,240,0.4);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), inset 0 0 32px rgba(110,80,220,0.3), 0 10px 28px rgba(0,0,0,0.6);
+  }
+  .front::after {
+    content: ''; position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0 40deg, rgba(180,160,255,0.3) 60deg, transparent 80deg 140deg, rgba(255,180,220,0.2) 160deg, transparent 180deg 240deg, rgba(180,160,255,0.3) 260deg, transparent 280deg 360deg);
+    animation: rotateSlow 20s linear infinite; box-shadow: 0 0 20px rgba(160,140,240,0.3);
+  }
+  @keyframes rotateSlow { to { transform: rotate(360deg); } }
+  .num { position: relative; z-index: 3; font-size: 1.7em; font-weight: 900; color: #d8d0ff; font-family: "Georgia", serif; text-shadow: 0 0 16px rgba(160,140,240,0.9); }
+  
+  .card.pickable .front { border-color: rgba(255,215,110,0.8); animation: breathe 2.5s infinite; }
+  @keyframes breathe { 0%,100% { box-shadow: inset 0 0 20px rgba(255,190,60,0.2), 0 0 15px rgba(255,190,60,0.4), 0 10px 28px rgba(0,0,0,0.6); } 50% { box-shadow: inset 0 0 40px rgba(255,190,60,0.4), 0 0 35px rgba(255,190,60,0.8), 0 10px 28px rgba(0,0,0,0.6); } }
+
+  .back { transform: rotateY(180deg); }
+  .card.red .back { background: radial-gradient(circle at 50% 30%, #5a1220 0%, #2a0510 50%, #0a0204 100%); border: 1px solid rgba(255,150,150,0.6); box-shadow: inset 0 0 30px rgba(255,80,90,0.2), 0 0 35px rgba(255,60,80,0.5); }
+  .card.green .back { background: radial-gradient(circle at 50% 30%, #0a3a20 0%, #041810 50%, #010604 100%); border: 1px solid rgba(130,255,180,0.6); box-shadow: inset 0 0 30px rgba(60,220,120,0.2), 0 0 35px rgba(60,220,120,0.5); }
+  .card.ghost .back { background: linear-gradient(160deg, rgba(170,175,255,0.05), rgba(120,120,200,0.02)); border: 1px dashed rgba(160,165,225,0.4); box-shadow: none; }
+
+  .portrait { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; padding: 6% 5% 0; }
+  .figure-svg { width: 88%; height: 94%; position: relative; z-index: 2; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
+  .name { position: absolute; bottom: 24%; z-index: 4; font-size: .65em; font-weight: 800; letter-spacing: .12em; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+  .card.red .name { color: #ffd8cc; } .card.green .name { color: #d8ffe8; } .card.ghost .name { color: #9494c4; }
+  
+  .energy-bar { position: absolute; bottom: 8%; z-index: 4; display: flex; gap: 6%; justify-content: center; width: 100%; padding: 0 12%; }
+  .pip { width: 14%; aspect-ratio: 1; border-radius: 22%; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); }
+  .pip.red { background: linear-gradient(180deg,#ff9aa6,#ff3d52); box-shadow: 0 0 10px rgba(255,77,94,0.9); }
+  .pip.green { background: linear-gradient(180deg,#96ffc4,#2ddc78); box-shadow: 0 0 10px rgba(61,220,122,0.9); }
+  /* 幽灵带能量的透明度 */
+  .card.ghost .pip.red, .card.ghost .pip.green { opacity: 0.65; box-shadow: none; }
+
+  .msg { min-height: 1.7em; font-size: clamp(12px, 3.3vw, 15px); font-weight: 500; color: #ffe0eb; text-shadow: 0 2px 4px rgba(0,0,0,0.8); text-align: center; }
+  .btn {
+    padding: 14px 50px; border: none; border-radius: 999px; font-weight: 800; letter-spacing: .16em; color: #3a1e00;
+    background: linear-gradient(180deg, #fff6d8 0%, #ffd45e 42%, #e08a00 100%);
+    box-shadow: 0 10px 30px rgba(255,170,40,0.4), inset 0 1px 0 rgba(255,255,255,0.8);
+    cursor: pointer; transition: transform .15s; 
+  }
+  .btn:active { transform: scale(.95); }
+
+  .reverse-toggle {
+    position: fixed; top: calc(env(safe-area-inset-top) + 14px); right: 14px; z-index: 80;
+    display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+    background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); color: #fff;
+    backdrop-filter: blur(10px); font-size: 13px; font-weight: 700; transition: all .3s;
+  }
+  .reverse-toggle.active { background: linear-gradient(180deg, rgba(255,225,140,0.3), rgba(255,150,20,0.2)); border-color: #ffd45e; color: #ffd45e; }
+  .reverse-toggle .dot { width: 8px; height: 8px; border-radius: 50%; background: #555; transition: all .3s; }
+  .reverse-toggle.active .dot { background: #ffd45e; box-shadow: 0 0 10px #ffd45e; }
+
+  #fx { position: fixed; inset: 0; z-index: 50; pointer-events: none; display: block; }
+  #fx-bloom {
+    position: fixed; inset: 0; z-index: 49; pointer-events: none;
+    filter: blur(12px) brightness(1.4) saturate(1.3);
+    opacity: 0.6; mix-blend-mode: screen;
+  }
+  .vignette {
+    position: fixed; inset: 0; z-index: 51; pointer-events: none;
+    background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.6) 90%, rgba(0,0,0,0.9) 100%);
+    mix-blend-mode: multiply;
+  }
+  
+  .light-burst {
+    position: fixed; z-index: 52; width: 100px; height: 100px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, rgba(255,240,180,0.9) 25%, rgba(255,200,80,0.5) 50%, transparent 100%);
+    filter: blur(8px); opacity: 0; pointer-events: none;
+  }
+  .light-burst.green { background: radial-gradient(circle, #fff 0%, rgba(200,255,220,0.9) 25%, rgba(80,255,140,0.5) 50%, transparent 100%); }
+
+  .gold-text, .green-text {
+    position: fixed; left: 50%; top: 20%; transform: translate(-50%, -50%) scale(0.5); opacity: 0; pointer-events: none; z-index: 70;
+    font-weight: 900; font-size: clamp(40px, 12vw, 80px); letter-spacing: .1em; white-space: nowrap; color: transparent;
+    -webkit-background-clip: text; background-clip: text;
+  }
+  .gold-text { background: linear-gradient(180deg,#fffdf0 0%,#fff0b0 30%,#ffc43d 60%,#ff9d00 100%); filter: drop-shadow(0 0 20px rgba(255,195,65,0.9)); }
+  .green-text { background: linear-gradient(180deg,#f0fff6 0%,#b0ffd0 30%,#4dff9a 60%,#16a34a 100%); filter: drop-shadow(0 0 20px rgba(80,255,150,0.9)); }
+  .show-text { animation: textPop 1.5s var(--ease-spring) forwards; }
+  @keyframes textPop { 0% { opacity:0; transform:translate(-50%,-50%) scale(0.5); } 20% { opacity:1; transform:translate(-50%,-50%) scale(1.1); } 40% { transform:translate(-50%,-50%) scale(1); } 80% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-50%) scale(1.05); } }
 </style>
 </head>
 <body>
 
-<div class="tip" id="msg">点击 5 / 4 / 3 开始翻牌</div>
+<svg width="0" height="0" style="position:absolute; overflow:hidden;" aria-hidden="true">
+  <defs>
+    <linearGradient id="mountainBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a5a82"/>
+      <stop offset="0.4" stop-color="#273354"/>
+      <stop offset="1" stop-color="#141a30"/>
+    </linearGradient>
+    <linearGradient id="mountainShadow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0c0f1d" stop-opacity="0.8"/>
+      <stop offset="0.5" stop-color="#1d2645" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#0c0f1d" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="snowCap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#e8edf5"/>
+      <stop offset="1" stop-color="#b6c2d9"/>
+    </linearGradient>
+    <g id="blossom-cluster">
+      <circle cx="0" cy="0" r="12" fill="#ffc0d0" opacity="0.9"/>
+      <circle cx="10" cy="-5" r="10" fill="#ffe4ec" opacity="0.95"/>
+      <circle cx="-8" cy="-8" r="14" fill="#ffb0c5" opacity="0.85"/>
+      <circle cx="5" cy="8" r="11" fill="#ffd6e0" opacity="0.9"/>
+      <circle cx="-5" cy="10" r="9" fill="#ffa0ba" opacity="0.8"/>
+      <circle cx="0" cy="0" r="2" fill="#e87a90"/>
+    </g>
+    <g id="thick-branch">
+      <path d="M0,0 Q60,-40 150,10 T300,0" fill="none" stroke="#2c1b1a" stroke-width="12" stroke-linecap="round"/>
+      <path d="M80,-25 Q120,-80 160,-120" fill="none" stroke="#2c1b1a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M180,10 Q240,60 280,100" fill="none" stroke="#2c1b1a" stroke-width="8" stroke-linecap="round"/>
+      <path d="M250,5 Q280,-30 320,-40" fill="none" stroke="#2c1b1a" stroke-width="5" stroke-linecap="round"/>
+      <use href="#blossom-cluster" x="160" y="-120" transform="scale(1.5)" />
+      <use href="#blossom-cluster" x="120" y="-80" transform="scale(1.2)" />
+      <use href="#blossom-cluster" x="280" y="100" transform="scale(1.8)" />
+      <use href="#blossom-cluster" x="240" y="60" transform="scale(1.3)" />
+      <use href="#blossom-cluster" x="320" y="-40" transform="scale(1.4)" />
+      <use href="#blossom-cluster" x="300" y="0" transform="scale(1.6)" />
+      <use href="#blossom-cluster" x="80" y="-25" transform="scale(1.1)" />
+      <use href="#blossom-cluster" x="180" y="10" transform="scale(1.2)" />
+    </g>
+  </defs>
+</svg>
 
-<div class="record-box">
-  <div class="record-title">下方抽牌记录</div>
-  <div class="record-list" id="recordList">
-    <div class="record-item clickable" data-num="5">
-      <div class="record-num">5</div>
-      <div>等待</div>
-    </div>
-    <div class="record-item clickable" data-num="4">
-      <div class="record-num">4</div>
-      <div>等待</div>
-    </div>
-    <div class="record-item clickable" data-num="3">
-      <div class="record-num">3</div>
-      <div>等待</div>
-    </div>
-    <div class="record-item" data-num="2">
-      <div class="record-num">2</div>
-      <div>等待</div>
-    </div>
-    <div class="record-item" data-num="1">
-      <div class="record-num">1</div>
-      <div>等待</div>
-    </div>
-  </div>
+<div class="bg-sky"></div>
+
+<div class="fuji">
+  <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice">
+    <path d="M0,600 L0,480 Q200,450 400,510 T800,480 T1200,520 T1440,490 L1440,600 Z" fill="#1d2645" opacity="0.6"/>
+    <path d="M-100,600 L300,600 Q500,550 700,300 C750,230 780,210 820,210 C860,210 890,230 940,300 Q1140,550 1540,600 Z" fill="url(#mountainBody)"/>
+    <path d="M820,210 C860,210 890,230 940,300 Q1140,550 1540,600 L820,600 Z" fill="url(#mountainShadow)"/>
+    <path d="M700,300 C750,230 780,210 820,210 C860,210 890,230 940,300 L890,320 L860,280 L830,330 L820,270 L790,340 L760,280 L730,320 L700,300 Z" fill="url(#snowCap)"/>
+  </svg>
 </div>
 
-<button onclick="resetGame()">重置新一轮</button>
-
-<!-- 神龙出金特效层 -->
-<div class="dragon-effect" id="dragonEffect">
-  <div class="shake-layer">
-    <div class="dragon-trail"></div>
-    <div class="dragon">🐉</div>
-  </div>
+<div class="tree-layer">
+  <svg class="tree-svg tree-left" viewBox="0 0 400 400"><use href="#thick-branch" /></svg>
+  <svg class="tree-svg tree-right" viewBox="0 0 400 400"><use href="#thick-branch" /></svg>
+  <svg class="tree-svg tree-bottom" viewBox="0 0 400 400"><use href="#thick-branch" transform="translate(0, 100) scale(1.5)"/></svg>
 </div>
+
+<canvas id="sakura-canvas"></canvas>
+<div class="light-pillar" id="pillar"></div>
+
+<div class="stage">
+  <div class="head">
+    <h1 class="title">天使与恶魔</h1>
+    <p class="sub">富士山下 · 樱花飘落</p>
+  </div>
+  <div class="mode-switch" id="modeSwitch" data-mode="more">
+    <div class="mode-thumb"></div>
+    <button class="mode-opt active" data-mode="more">多</button>
+    <button class="mode-opt" data-mode="empty">空</button>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="msg" id="msg">点击 3、4、5 号卡牌开始抽卡</div>
+  <button class="btn" id="restart">重 新 开 始</button>
+</div>
+
+<canvas id="fx"></canvas>
+<canvas id="fx-bloom"></canvas>
+<div class="vignette"></div>
+<div class="light-burst" id="burst"></div>
+
+<div class="gold-text" id="goldText">炽天使</div>
+<div class="green-text" id="greenText">暗恶魔</div>
+
+<button class="reverse-toggle" id="reverseToggle">
+  <span class="dot"></span> <span>反向</span>
+</button>
+
+<svg width="0" height="0" style="position:absolute; overflow:hidden;">
+  <defs>
+    <linearGradient id="gAngelBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#ffc23c"/></linearGradient>
+    <linearGradient id="gAngelWing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe9a8"/></linearGradient>
+    <linearGradient id="gDemonBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset="1" stop-color="#6d0a18"/></linearGradient>
+    <linearGradient id="gDemonWing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a0a14"/><stop offset="1" stop-color="#7a1528"/></linearGradient>
+    <linearGradient id="gGhostBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(200,200,240,0.65)"/><stop offset="1" stop-color="rgba(130,130,200,0.12)"/></linearGradient>
+  </defs>
+  <g id="icon-angel">
+    <ellipse cx="50" cy="20" rx="18" ry="4.5" fill="none" stroke="#ffd45e" stroke-width="2.5" opacity="0.8"/>
+    <path d="M40 52 Q20 30 8 40 Q14 44 12 52 Q20 48 22 56 Q20 42 30 48 Q28 60 40 60 Z" fill="url(#gAngelWing)"/>
+    <path d="M60 52 Q80 30 92 40 Q86 44 88 52 Q80 48 78 56 Q80 42 70 48 Q72 60 60 60 Z" fill="url(#gAngelWing)"/>
+    <path d="M36 58 Q50 54 64 58 L74 108 Q50 114 26 108 Z" fill="url(#gAngelBody)"/>
+    <circle cx="50" cy="46" r="12" fill="url(#gAngelBody)"/>
+  </g>
+  <g id="icon-demon">
+    <path d="M38 36 Q30 20 22 12 Q34 22 42 32 Z" fill="url(#gDemonBody)"/>
+    <path d="M62 36 Q70 20 78 12 Q66 22 58 32 Z" fill="url(#gDemonBody)"/>
+    <path d="M40 60 L8 42 L16 60 L2 56 L14 74 L22 68 L28 76 Q36 70 40 66 Z" fill="url(#gDemonWing)"/>
+    <path d="M60 60 L92 42 L84 60 L98 56 L86 74 L78 68 L72 76 Q64 70 60 66 Z" fill="url(#gDemonWing)"/>
+    <path d="M36 58 Q50 54 64 58 L74 108 Q50 114 26 108 Z" fill="url(#gDemonBody)"/>
+    <circle cx="50" cy="46" r="12" fill="url(#gDemonBody)"/>
+    <ellipse cx="45" cy="45" rx="1.5" ry="2.5" fill="#ffee88"/><ellipse cx="55" cy="45" rx="1.5" ry="2.5" fill="#ffee88"/>
+  </g>
+  <g id="icon-ghost">
+    <path d="M50 22 Q30 22 28 52 L28 94 Q32 88 36 94 Q42 88 46 94 Q50 90 54 94 Q58 88 64 94 Q68 90 72 94 L72 52 Q70 22 50 22 Z" fill="url(#gGhostBody)"/>
+    <ellipse cx="42" cy="48" rx="3" ry="4.5" fill="rgba(40,40,80,0.7)"/><ellipse cx="58" cy="48" rx="3" ry="4.5" fill="rgba(40,40,80,0.7)"/>
+  </g>
+</svg>
 
 <script>
-let chainMap = {};
-let startNum = null;
-let startColor = null;
-const msgEl = document.getElementById("msg");
-const recordList = document.getElementById("recordList");
-const dragonEffect = document.getElementById("dragonEffect");
+(function() {
+  'use strict';
 
-// 神龙出金特效
-function createDragonEffect(){
-  dragonEffect.style.display = "block";
-  dragonEffect.innerHTML = `
-    <div class="shake-layer">
-      <div class="dragon-trail"></div>
-      <div class="dragon">🐉</div>
-    </div>
-  `;
+  /* ================= 1. 樱花飘落系统 ================= */
+  const sakuraCanvas = document.getElementById('sakura-canvas');
+  const sCtx = sakuraCanvas.getContext('2d');
+  let SW = window.innerWidth, SH = window.innerHeight, SDPR = Math.min(window.devicePixelRatio || 1, 2);
 
-  // 金箔碎片
-  for(let i=0;i<40;i++){
-    const c = document.createElement("div");
-    c.className = "gold-confetti";
-    c.style.left = Math.random()*100 + "%";
-    c.style.top = Math.random()*100 + "%";
-    c.style.animationDelay = Math.random()*0.5 + "s";
-    c.style.animationDuration = (1 + Math.random()*0.8) + "s";
-    dragonEffect.appendChild(c);
+  function resizeSakura() {
+    SW = window.innerWidth; SH = window.innerHeight;
+    sakuraCanvas.width = Math.floor(SW * SDPR);
+    sakuraCanvas.height = Math.floor(SH * SDPR);
+    sakuraCanvas.style.width = SW + 'px';
+    sakuraCanvas.style.height = SH + 'px';
+    sCtx.setTransform(SDPR, 0, 0, SDPR, 0, 0);
+  }
+  resizeSakura();
+
+  const petalSprites = [];
+  const hues = ['#ffd6e0', '#ffc0d0', '#ffb0c5', '#ffa0ba', '#ffe4ec'];
+  for (let i = 0; i < 5; i++) {
+    const size = 24 + i * 4;
+    const c = document.createElement('canvas');
+    c.width = c.height = size * 2;
+    const cc = c.getContext('2d');
+    cc.translate(size, size);
+    cc.fillStyle = hues[i];
+    cc.beginPath();
+    cc.moveTo(0, -size*0.8);
+    cc.bezierCurveTo(size*0.8, -size*0.5, size*0.6, size*0.6, size*0.1, size*0.8);
+    cc.bezierCurveTo(0, size*0.5, 0, size*0.5, -size*0.1, size*0.8);
+    cc.bezierCurveTo(-size*0.6, size*0.6, -size*0.8, -size*0.5, 0, -size*0.8);
+    cc.fill();
+    petalSprites.push(c);
   }
 
-  // 金币
-  for(let i=0;i<12;i++){
-    const coin = document.createElement("div");
-    coin.className = "gold-coin";
-    coin.style.left = Math.random()*80 + 10 + "%";
-    coin.style.top = Math.random()*80 + 10 + "%";
-    coin.style.animationDelay = Math.random()*0.3 + "s";
-    dragonEffect.appendChild(coin);
+  const petals = [];
+  const PETAL_COUNT = 120;
+
+  function createPetal(init) {
+    return {
+      x: Math.random() * (SW + 100) - 50,
+      y: init ? Math.random() * SH : -50,
+      z: 0.2 + Math.random() * 0.8,
+      sprite: petalSprites[Math.floor(Math.random() * petalSprites.length)],
+      vx: (Math.random() - 0.5) * 1.5,
+      vy: 1 + Math.random() * 1.5,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.05,
+      sway: Math.random() * Math.PI * 2,
+      opacity: 0.5 + Math.random() * 0.5
+    };
+  }
+  for (let i = 0; i < PETAL_COUNT; i++) petals.push(createPetal(true));
+
+  let pointer = { active: false, x: 0, y: 0, vx: 0, vy: 0 };
+  window.addEventListener('touchstart', e => {
+    if (e.touches.length > 0) { pointer.active = true; pointer.x = e.touches[0].clientX; pointer.y = e.touches[0].clientY; }
+  }, {passive: true});
+  window.addEventListener('touchmove', e => {
+    if (pointer.active && e.touches.length > 0) {
+      const nx = e.touches[0].clientX, ny = e.touches[0].clientY;
+      pointer.vx = nx - pointer.x; pointer.vy = ny - pointer.y;
+      pointer.x = nx; pointer.y = ny;
+    }
+  }, {passive: true});
+  window.addEventListener('touchend', () => pointer.active = false, {passive: true});
+
+  let lastTime = performance.now();
+  function sakuraLoop(now) {
+    const dt = Math.min((now - lastTime) / 16.67, 2);
+    lastTime = now;
+    sCtx.clearRect(0, 0, SW, SH);
+    
+    const globalWind = Math.sin(now / 2000) * 1.5;
+
+    for (let i = 0; i < petals.length; i++) {
+      let p = petals[i];
+      p.sway += 0.02 * dt;
+      p.x += (p.vx + globalWind + Math.sin(p.sway) * 1.5) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.rotSpeed * dt;
+
+      if (pointer.active) {
+        const dx = p.x - pointer.x, dy = p.y - pointer.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 120) {
+          const force = (120 - dist) / 120;
+          p.x += (dx / dist) * force * 15 * dt + pointer.vx * 0.5 * force;
+          p.y += (dy / dist) * force * 15 * dt + pointer.vy * 0.5 * force;
+        }
+      }
+
+      if (p.y > SH + 50 || p.x < -100 || p.x > SW + 100) {
+        petals[i] = createPetal(false);
+        continue;
+      }
+
+      sCtx.save();
+      sCtx.translate(p.x, p.y);
+      sCtx.rotate(p.rot);
+      sCtx.globalAlpha = p.opacity;
+      const sz = p.sprite.width * p.z * 0.6;
+      sCtx.drawImage(p.sprite, -sz/2, -sz/2, sz, sz);
+      sCtx.restore();
+    }
+    requestAnimationFrame(sakuraLoop);
+  }
+  requestAnimationFrame(sakuraLoop);
+
+
+  /* ================= 2. 抽卡特效 ================= */
+  const canvas = document.getElementById('fx'), ctx = canvas.getContext('2d');
+  const bloomCanvas = document.getElementById('fx-bloom'), bloomCtx = bloomCanvas.getContext('2d');
+  let W = window.innerWidth, H = window.innerHeight;
+
+  function resizeFx() {
+    W = window.innerWidth; H = window.innerHeight;
+    [canvas, bloomCanvas].forEach(c => {
+      c.width = Math.floor(W * SDPR); c.height = Math.floor(H * SDPR);
+      c.style.width = W + 'px'; c.style.height = H + 'px';
+    });
+    ctx.setTransform(SDPR, 0, 0, SDPR, 0, 0);
+    bloomCtx.setTransform(SDPR, 0, 0, SDPR, 0, 0);
+  }
+  resizeFx();
+  window.addEventListener('resize', () => { resizeSakura(); resizeFx(); });
+
+  const FX = { 
+    list: [], 
+    add(f) { this.list.push(f); if (this.list.length === 1) this.start(); }, 
+    start() { this.lastT = performance.now(); requestAnimationFrame(this.tick.bind(this)); }, 
+    tick(now) {
+      const dt = Math.min((now - this.lastT) / 1000, 0.05);
+      this.lastT = now;
+      ctx.clearRect(0, 0, W, H); bloomCtx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      
+      for (let i = this.list.length - 1; i >= 0; i--) {
+        const f = this.list[i];
+        f.t += dt;
+        if (f.t >= f.life) { this.list.splice(i, 1); continue; }
+        if (f.draw) f.draw(ctx, f.t / f.life);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      
+      if (this.list.length > 0) {
+        bloomCtx.drawImage(canvas, 0, 0, W, H);
+        requestAnimationFrame(this.tick.bind(this));
+      }
+    }
+  };
+
+  function makeWave(x, y, color) {
+    return { t: 0, life: 0.8, draw(c, k) {
+      const r = 250 * (1 - Math.pow(1 - k, 3));
+      c.globalAlpha = Math.pow(1 - k, 1.5) * 0.8;
+      c.strokeStyle = color; c.lineWidth = 6 * (1 - k);
+      c.beginPath(); c.ellipse(x, y, r, r * 1.2, 0, 0, Math.PI * 2); c.stroke();
+    }};
   }
 
-  setTimeout(()=>{
-    dragonEffect.style.display = "none";
-  }, 1500);
-}
+  function makeSparkles(x, y, colors) {
+    const ps = Array.from({length: 30}, () => ({ a: Math.random()*Math.PI*2, d: 100+Math.random()*200, s: 2+Math.random()*4, c: colors[Math.floor(Math.random()*colors.length)] }));
+    return { t: 0, life: 1.2, draw(c, k) {
+      c.globalAlpha = 1 - k;
+      for(const p of ps) {
+        c.fillStyle = p.c;
+        c.beginPath(); c.arc(x + Math.cos(p.a) * p.d * k, y + Math.sin(p.a) * p.d * k, p.s*(1-k), 0, Math.PI*2); c.fill();
+      }
+    }};
+  }
 
-// 链条规则
-function buildChain(num,color){
-  const c = {};
-  if(num === 5){
-    c[5] = color;
-    if(color === "red"){
-      c[4] = "transparent";
-      c[3] = "transparent";
-      c[2] = "transparent";
-      c[1] = "transparent";
-    }else{
-      c[4] = "red";
-      c[3] = "transparent";
-      c[2] = "transparent";
-      c[1] = "transparent";
+  function makeConverge(x, y, color) {
+    const ps = Array.from({length: 40}, () => ({ a: Math.random()*Math.PI*2, r: 200+Math.random()*100, d: Math.random()*0.2 }));
+    return { t: 0, life: 0.8, draw(c, k) {
+      c.fillStyle = color;
+      for(const p of ps) {
+        if(k < p.d) continue;
+        const progress = (k - p.d) / (1 - p.d);
+        const r = p.r * (1 - Math.pow(progress, 2));
+        c.globalAlpha = 1 - progress;
+        c.beginPath(); c.arc(x + Math.cos(p.a)*r, y + Math.sin(p.a)*r, 3, 0, Math.PI*2); c.fill();
+      }
+    }};
+  }
+
+  function makeSpiral(x, y, color) {
+    return { t: 0, life: 0.7, draw(c, k) {
+      c.strokeStyle = color; c.lineWidth = 3; c.globalAlpha = 1 - k;
+      c.beginPath();
+      for(let i=0; i<100; i++) {
+        const ang = i * 0.2 + k * Math.PI * 8;
+        const r = 150 * (1 - i/100) * (1 + k);
+        const px = x + Math.cos(ang) * r, py = y + Math.sin(ang) * r;
+        if(i===0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.stroke();
+    }};
+  }
+
+  /* ================= 3. 卡牌逻辑与绝对安全的翻牌动画 ================= */
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const cardEls = {}, cardsEl = document.getElementById('cards'), msgEl = document.getElementById('msg');
+  const goldTextEl = document.getElementById('goldText'), greenTextEl = document.getElementById('greenText');
+  const pillar = document.getElementById('pillar'), burst = document.getElementById('burst');
+
+  let gameLocked = false;
+  let currentMode = 'more';
+  let reverseOn = false;
+
+  const cardsData = Array.from({length: 5}, (_, i) => ({ id: i+1, state: 'hidden', color: null, type: null, energy: 0 }));
+
+  function initCards() {
+    cardsEl.innerHTML = '';
+    cardsData.forEach((c, i) => {
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.dataset.id = c.id;
+      el.style.animationDelay = `${i * 0.08}s`;
+      el.innerHTML = `
+        <div class="card-inner">
+          <div class="face front"><span class="num">${c.id}</span></div>
+          <div class="face back">
+            <div class="portrait"><svg class="figure-svg" viewBox="0 0 100 120"><use/></svg></div>
+            <div class="name"></div>
+            <div class="energy-bar">
+              <span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span>
+            </div>
+          </div>
+        </div>`;
+      el.addEventListener('click', () => handleCardClick(c.id));
+      cardsEl.appendChild(el);
+      cardEls[c.id] = el;
+    });
+    updateUI();
+  }
+
+  function updateUI() {
+    cardsData.forEach(c => {
+      const el = cardEls[c.id];
+      const isFlipped = c.state === 'flipped', isGhost = c.state === 'ghost';
+      
+      el.classList.toggle('pickable', c.state === 'hidden' && c.id >= 3 && !gameLocked);
+      el.classList.toggle('flipped', isFlipped || isGhost);
+      el.classList.toggle('red', isFlipped && c.color === 'red');
+      el.classList.toggle('green', isFlipped && c.color === 'green');
+      el.classList.toggle('ghost', isGhost);
+
+      const use = el.querySelector('use'), name = el.querySelector('.name');
+      if (isFlipped) {
+        use.setAttribute('href', c.type === 'angel' ? '#icon-angel' : '#icon-demon');
+        name.textContent = c.type === 'angel' ? '炽天使' : '暗恶魔';
+      } else if (isGhost) {
+        use.setAttribute('href', '#icon-ghost');
+        name.textContent = '幽灵';
+      } else {
+        use.removeAttribute('href');
+        name.textContent = '';
+      }
+
+      el.querySelectorAll('.pip').forEach((pip, i) => {
+        pip.className = 'pip';
+        // 只要分配了颜色和能量，就渲染出对应的颜色
+        if (i < c.energy && c.color) pip.classList.add(c.color);
+      });
+    });
+  }
+
+  // 核心动画：完全使用 WAAPI
+  async function revealCard(id, color, type, energy, holdMs) {
+    const el = cardEls[id], inner = el.querySelector('.card-inner');
+    
+    el.getAnimations({subtree: true}).forEach(a => a.cancel());
+    el.style.animation = 'none';
+    
+    el.classList.add('spotlight');
+    cardsEl.classList.add('dim');
+    
+    const rect = el.getBoundingClientRect();
+    const dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
+    const dy = window.innerHeight * 0.44 - (rect.top + rect.height / 2);
+    const scale = Math.min(window.innerHeight * 0.45, window.innerWidth * 0.7) / rect.height;
+
+    // 1. 飞入
+    const animIn = el.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale * 1.1})`, opacity: 1 }
+    ], { duration: 400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    await animIn.finished;
+    
+    el.style.transform = `translate(${dx}px, ${dy}px) scale(${scale * 1.1})`;
+    animIn.cancel();
+
+    // 2. 蓄力
+    FX.add(makeConverge(window.innerWidth/2, window.innerHeight*0.44, color === 'red' ? '#ffd45e' : '#4dff88'));
+    FX.add(makeSpiral(window.innerWidth/2, window.innerHeight*0.44, color === 'red' ? 'rgba(255,200,80,0.8)' : 'rgba(100,255,160,0.8)'));
+    
+    pillar.className = 'light-pillar' + (color === 'green' ? ' green' : '');
+    const animPillar = pillar.animate([{ height: '0px', opacity: 0 }, { height: '100vh', opacity: 1 }], { duration: 500 });
+    await animPillar.finished;
+    pillar.style.height = '100vh'; pillar.style.opacity = '1';
+    animPillar.cancel();
+
+    // 3. 隐藏转场
+    const animHide = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 });
+    await animHide.finished;
+    el.style.opacity = '0';
+    animHide.cancel();
+
+    // 更新数据
+    const card = cardsData[id-1];
+    card.state = 'flipped'; card.color = color; card.type = type; card.energy = energy;
+    updateUI();
+    inner.style.transition = 'none';
+    inner.style.transform = 'rotateY(0deg)';
+    void inner.offsetWidth;
+
+    // 爆闪
+    burst.className = 'light-burst' + (color === 'green' ? ' green' : '');
+    burst.style.left = (window.innerWidth/2 - 50) + 'px';
+    burst.style.top = (window.innerHeight*0.44 - 50) + 'px';
+    const animBurst = burst.animate([{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(15)' }], { duration: 400 });
+    animBurst.finished.then(() => { burst.style.opacity = 0; animBurst.cancel(); });
+    FX.add(makeWave(window.innerWidth/2, window.innerHeight*0.44, color==='red'?'#ffd45e':'#4dff88'));
+
+    // 4. 旋转飞出
+    inner.style.transition = 'transform 0.8s cubic-bezier(0.18, 0.85, 0.35, 1)';
+    inner.style.transform = 'rotateY(540deg)';
+
+    const animShow = el.animate([
+      { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(${scale * 0.6})` },
+      { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(${scale * 1.3})`, offset: 0.7 },
+      { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(${scale * 1.05})` }
+    ], { duration: 800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    await animShow.finished;
+    
+    el.style.opacity = '1';
+    el.style.transform = `translate(${dx}px, ${dy}px) scale(${scale * 1.05})`;
+    animShow.cancel();
+
+    // 5. 文字与粒子
+    if (color === 'red') {
+      goldTextEl.classList.add('show-text');
+      FX.add(makeSparkles(window.innerWidth/2, window.innerHeight*0.44, ['#ffd45e', '#fff']));
+    } else {
+      greenTextEl.classList.add('show-text');
+      FX.add(makeSparkles(window.innerWidth/2, window.innerHeight*0.44, ['#4dff88', '#fff']));
     }
-  }else if(num === 4){
-    c[4] = color;
-    if(color === "red"){
-      c[5] = "transparent";
-      c[3] = "transparent";
-      c[2] = "transparent";
-      c[1] = "transparent";
-    }else{
-      c[5] = "transparent";
-      c[3] = "red";
-      c[2] = "transparent";
-      c[1] = "transparent";
+
+    await sleep(holdMs || 1500);
+
+    // 6. 归位清理
+    goldTextEl.classList.remove('show-text'); greenTextEl.classList.remove('show-text');
+    cardsEl.classList.remove('dim');
+    
+    inner.style.transition = 'none';
+    inner.style.transform = '';
+    void inner.offsetWidth;
+    
+    const animOut = el.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale * 1.05})` },
+      { transform: 'translate(0,0) scale(1)' }
+    ], { duration: 500, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    await animOut.finished;
+
+    const animPillarOut = pillar.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+    animPillarOut.finished.then(() => { pillar.style.opacity = 0; animPillarOut.cancel(); });
+
+    el.getAnimations({subtree: true}).forEach(a => a.cancel());
+    el.style.transform = '';
+    el.style.opacity = '';
+    el.classList.remove('spotlight');
+  }
+
+  async function handleCardClick(id) {
+    if (gameLocked || id < 3) return;
+    if (cardsData[id-1].state !== 'hidden') return;
+
+    gameLocked = true;
+    updateUI();
+
+    const isReverseEmpty = reverseOn && currentMode === 'empty';
+    const isReverseMore = reverseOn && currentMode === 'more';
+    
+    // 反向模式下必定是红卡
+    const forceRed = isReverseEmpty || isReverseMore;
+    const isAngel = forceRed ? true : (Math.random() < 0.5);
+    
+    const color = isAngel ? 'red' : 'green';
+    const type = isAngel ? 'angel' : 'demon';
+    
+    let energy = 1;
+    if (isAngel) {
+      if (isReverseMore) energy = Math.floor(Math.random() * 2) + 1; // 反向多: 首卡 1-2格
+      else if (isReverseEmpty) energy = 5; // 反向空: 首卡 5格
+      else energy = (currentMode === 'more' ? 5 : 2); // 正向: 多5格 / 空2格
     }
-  }else if(num === 3){
-    c[3] = color;
-    if(color === "red"){
-      c[5] = "transparent";
-      c[4] = "transparent";
-      c[2] = "transparent";
-      c[1] = "transparent";
-    }else{
-      c[5] = "transparent";
-      c[4] = "transparent";
-      c[2] = "red";
-      c[1] = "transparent";
+    
+    try {
+      // 翻开首张
+      await revealCard(id, color, type, energy);
+
+      // 处理连锁和幽灵分配
+      if (isReverseMore && id > 1) {
+        // 反向多：次卡必红，3-5格
+        const nextId = id - 1;
+        if (cardsData[nextId-1].state === 'hidden') {
+          await sleep(200);
+          await revealCard(nextId, 'red', 'angel', Math.floor(Math.random() * 3) + 3);
+        }
+      } else if (isReverseEmpty && id > 1) {
+        // 反向空：次卡必红，1-4格
+        const nextId = id - 1;
+        if (cardsData[nextId-1].state === 'hidden') {
+          await sleep(200);
+          await revealCard(nextId, 'red', 'angel', Math.floor(Math.random() * 4) + 1);
+        }
+      } else if (currentMode === 'more' && color === 'green' && id > 1) {
+        // 正向多绿：次卡必绿，5格
+        const nextId = id - 1;
+        if (cardsData[nextId-1].state === 'hidden') {
+          await sleep(200);
+          await revealCard(nextId, 'green', 'demon', 5);
+        }
+      } else if (currentMode === 'empty' && color === 'green' && id > 1) {
+        // 正向空绿：次卡必红，1-5格
+        const nextId = id - 1;
+        if (cardsData[nextId-1].state === 'hidden') {
+          await sleep(200);
+          await revealCard(nextId, 'red', 'angel', Math.floor(Math.random() * 5) + 1);
+        }
+      } else if (!reverseOn && color === 'red' && id > 1) {
+        // 核心修复点：正向红卡时，左侧幽灵赋予能量
+        const nextId = id - 1;
+        const ghostCard = cardsData[nextId - 1];
+        if (ghostCard.state === 'hidden') {
+          ghostCard.state = 'ghost';
+          ghostCard.color = 'red';
+          // 正向多：左侧红 1-2格；正向空：左侧红 3-5格
+          ghostCard.energy = currentMode === 'more' ? (Math.floor(Math.random() * 2) + 1) : (Math.floor(Math.random() * 3) + 3);
+          updateUI();
+          await sleep(200);
+        }
+      }
+
+      // 剩下的变成普通幽灵（灰色、无能量）
+      for (let i = 0; i < 5; i++) {
+        if (cardsData[i].state === 'hidden') {
+          cardsData[i].state = 'ghost';
+          cardsData[i].color = 'gray'; // 清除红绿，显示灰
+          cardsData[i].energy = 0;
+          updateUI();
+          await sleep(100);
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      cardEls && Object.values(cardEls).forEach(el => {
+        el.getAnimations({subtree:true}).forEach(a => a.cancel());
+        el.style.transform = '';
+        el.style.opacity = '';
+        el.classList.remove('spotlight');
+      });
+      cardsEl.classList.remove('dim');
+      gameLocked = false;
+      updateUI();
+      msgEl.textContent = '抽卡结束，点击「重新开始」再来一次';
     }
   }
-  return c;
-}
 
-recordList.querySelectorAll('.record-item').forEach(item=>{
-  item.addEventListener('click',()=>{
-    if(startNum) return;
-    if(!item.classList.contains('clickable')) return;
-    const n = Number(item.dataset.num);
-    if(![5,4,3].includes(n)) return;
+  document.getElementById('restart').addEventListener('click', () => {
+    if (gameLocked) return;
+    cardsData.forEach(c => { c.state = 'hidden'; c.color = null; c.type = null; c.energy = 0; });
+    Object.values(cardEls).forEach(el => {
+      el.getAnimations({subtree:true}).forEach(a => a.cancel());
+      el.style.animation = '';
+      el.style.transform = '';
+      el.style.opacity = '';
+      el.classList.remove('spotlight');
+    });
+    cardsEl.classList.remove('dim');
+    msgEl.textContent = '点击 3、4、5 号卡牌开始抽卡';
+    updateUI();
+  });
 
-    const clr = Math.random()>0.5 ? "red" : "green";
-    startNum = n;
-    startColor = clr;
-    chainMap = buildChain(n,clr);
+  document.querySelectorAll('.mode-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (gameLocked) return;
+      currentMode = btn.dataset.mode;
+      document.getElementById('modeSwitch').dataset.mode = currentMode;
+      document.querySelectorAll('.mode-opt').forEach(b => b.classList.toggle('active', b.dataset.mode === currentMode));
+    });
+  });
 
-    const cName = clr==="red"?"红色":"绿色";
-    msgEl.innerText = `${cName}卡牌 ${n}，看这静古岁月#额！`;
+  document.getElementById('reverseToggle').addEventListener('click', (e) => {
+    if (gameLocked) return;
+    reverseOn = !reverseOn;
+    e.currentTarget.classList.toggle('active', reverseOn);
+  });
 
-    createDragonEffect();
-
-    setTimeout(()=>{
-      renderAllRecord();
-    }, 700);
-  })
-})
-
-function renderAllRecord(){
-  for(let n=5;n>=1;n--){
-    const item = recordList.querySelector(`[data-num="${n}"]`);
-    item.classList.remove("active","red","green","void","clickable");
-    let val = chainMap[n];
-    if(val === null || val === undefined){
-      item.querySelector("div:last-child").innerText = "等待";
-      continue;
-    }
-    item.classList.add("active");
-    if(val === "transparent"){
-      item.classList.add("void");
-      item.querySelector("div:last-child").innerText = "虚无";
-    }else if(val === "red"){
-      item.classList.add("red");
-      item.querySelector("div:last-child").innerText = "红色";
-    }else if(val === "green"){
-      item.classList.add("green");
-      item.querySelector("div:last-child").innerText = "绿色";
-    }
-  }
-}
-
-function resetGame(){
-  startNum = null;
-  startColor = null;
-  chainMap = {};
-  msgEl.innerText = "点击 5 / 4 / 3 开始翻牌";
-  recordList.querySelectorAll(".record-item").forEach(item=>{
-    item.classList.remove("active","red","green","void","clickable");
-    const n = Number(item.dataset.num);
-    if([5,4,3].includes(n)){
-      item.classList.add("clickable");
-    }
-    item.querySelector("div:last-child").innerText = "等待";
-  })
-}
+  initCards();
+})();
 </script>
 </body>
 </html>
