@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f3ede4">
-<title>Holo 物理撕包抽卡</title>
+<meta name="theme-color" content="#e5e5e5">
+<title>HOLO 终端抽卡</title>
 <style>
   :root {
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -16,43 +16,134 @@
     --purple-dark: #5b21b6;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; overflow: hidden; background: #f3ede4; color: #333; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif; user-select: none; touch-action: none; display: flex; align-items: center; justify-content: center; }
+  html, body { height: 100%; overflow: hidden; background: #e5e5e5; color: #333; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif; user-select: none; touch-action: none; display: flex; align-items: center; justify-content: center; }
 
-  /* ================= 背景 ================= */
-  .bg-wrapper { position: fixed; inset: 0; z-index: 0; transition: filter 0.6s ease, transform 0.6s ease; }
-  .bg-wrapper.blurred { filter: blur(15px) brightness(0.6); transform: scale(1.05); }
-  .bg-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #2b4174 0%, #586ba5 35%, #c99db1 70%, #fbd4d4 100%); }
-  .fuji { position: absolute; left: 0; right: 0; bottom: 0; height: 52vh; min-height: 300px; filter: drop-shadow(0 -4px 30px rgba(20, 20, 50, 0.4)); }
-  .fuji svg { width: 100%; height: 100%; display: block; }
-  .tree-layer { position: absolute; inset: 0; }
-  .tree-svg { position: absolute; width: 70vw; height: 70vw; max-width: 600px; max-height: 600px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.4)); }
-  .tree-left { top: -8%; left: -15%; }
-  .tree-right { top: 0%; right: -20%; transform: scaleX(-1); }
-  .tree-bottom { bottom: -15%; left: -10%; width: 120vw; height: 50vh; max-width: none; max-height: none; }
-  #sakura-canvas { position: absolute; inset: 0; display: block; }
+  /* ================= 外壳 (拟物仪器风) ================= */
+  .console {
+    width: 100vw; height: 100vh;
+    max-width: 420px; max-height: 880px;
+    background: #f4f5f5;
+    display: flex; flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 
+      0 10px 40px rgba(0,0,0,0.15),
+      inset 0 0 0 1px rgba(255,255,255,0.8),
+      inset -5px -5px 15px rgba(0,0,0,0.05),
+      inset 5px 5px 15px rgba(255,255,255,1);
+  }
 
-  /* ================= 主 UI ================= */
-  .stage { position: relative; z-index: 40; width: 100%; max-width: 600px; display: flex; flex-direction: column; align-items: center; gap: 24px; transition: opacity 0.4s; }
-  .header { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  /* 顶栏 */
+  .top-bar {
+    height: 54px; border-bottom: 2px solid #ffb300;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; background: #fff;
+  }
+  .top-bar-title { font-size: 16px; font-weight: 600; color: #333; letter-spacing: 1px; }
   
-  .mode-switch { position: relative; display: flex; width: 180px; height: 44px; background: rgba(0,0,0,0.4); border-radius: 99px; padding: 4px; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(10px); }
-  .mode-thumb { position: absolute; top: 4px; left: 4px; width: calc(50% - 4px); height: calc(100% - 8px); border-radius: 99px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.2); transition: transform 0.4s var(--ease-spring); }
-  .mode-switch[data-mode="empty"] .mode-thumb { transform: translateX(100%); }
-  .mode-opt { position: relative; z-index: 2; flex: 1; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: #aaa; background: none; border: none; }
-  .mode-opt.active { color: #333; }
+  /* 反向开关 (集成在顶栏) */
+  .reverse-switch {
+    background: #e0e0e0; border-radius: 4px; padding: 4px 8px;
+    border: 1px solid #ccc; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2), 0 1px 0 #fff;
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+    font-size: 11px; font-weight: 800; color: #555; font-family: monospace;
+  }
+  .reverse-switch .toggle-indicator {
+    width: 22px; height: 12px; border-radius: 99px; background: #333;
+    position: relative; transition: background 0.3s;
+  }
+  .reverse-switch .toggle-indicator::after {
+    content: ''; position: absolute; top: 1px; left: 1px;
+    width: 10px; height: 10px; border-radius: 50%; background: #fff;
+    transition: transform 0.3s; box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  .reverse-switch.active .toggle-indicator { background: #d32f2f; }
+  .reverse-switch.active .toggle-indicator::after { transform: translateX(10px); }
 
-  .reverse-toggle { position: fixed; top: calc(env(safe-area-inset-top) + 14px); right: 14px; z-index: 80; padding: 9px 16px; border-radius: 99px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); color: #ccc; backdrop-filter: blur(10px); font-size: 13px; font-weight: 700; transition: 0.3s; }
-  .reverse-toggle.active { color: #fff; background: var(--pink-main); border-color: var(--pink-main); box-shadow: 0 4px 15px rgba(222,12,120,0.4); }
+  /* 屏幕外框 */
+  .screen-bezel {
+    margin: 15px 20px;
+    padding: 10px;
+    background: #eef0eb;
+    border-radius: 8px;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.1), 0 1px 0 rgba(255,255,255,1);
+    position: relative; border: 3px solid #e0e2dd;
+    flex-shrink: 0;
+  }
 
-  /* ================= 底部小卡牌阵列 ================= */
-  .cards { display: flex; gap: 12px; justify-content: center; perspective: 1000px; }
-  .card-mini {
-    width: 64px; height: 96px; border-radius: 10px; 
-    display: flex; flex-direction: column; align-items: center;
-    transition: all 0.3s; position: relative; overflow: hidden;
-    box-shadow: 0 6px 15px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.3);
+  /* 真正的屏幕 */
+  .screen {
+    width: 100%; aspect-ratio: 1 / 1.05;
+    background: #cdd6c9; 
+    border-radius: 4px;
+    overflow: hidden; position: relative;
+    box-shadow: inset 0 0 20px rgba(0,50,0,0.2);
+    border: 1px solid #a8b2a5;
   }
   
+  /* CRT 点阵纹理 */
+  .screen::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(#1d261c 1px, transparent 1px);
+    background-size: 3px 3px;
+    opacity: 0.25; pointer-events: none; z-index: 1000;
+    mix-blend-mode: multiply;
+  }
+  /* 屏幕反光 */
+  .screen::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 40%);
+    pointer-events: none; z-index: 1001;
+  }
+
+  /* ================= 屏幕内部内容 ================= */
+  .bg-wrapper { position: absolute; inset: 0; z-index: 0; transition: filter 0.6s ease, transform 0.6s ease; opacity: 0.85; }
+  .bg-wrapper.blurred { filter: blur(4px) brightness(0.8); transform: scale(1.05); }
+  .bg-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #8a9bb5 0%, #a7b5c4 35%, #d0bcb8 70%, #e3d4d4 100%); }
+  .fuji { position: absolute; left: 0; right: 0; bottom: 0; height: 52%; filter: drop-shadow(0 -2px 5px rgba(20, 20, 50, 0.2)); }
+  .fuji svg { width: 100%; height: 100%; display: block; }
+  .tree-layer { position: absolute; inset: 0; }
+  .tree-svg { position: absolute; width: 70%; max-width: 300px; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2)); }
+  .tree-left { top: -8%; left: -15%; }
+  .tree-right { top: 0%; right: -20%; transform: scaleX(-1); }
+  .tree-bottom { bottom: -15%; left: -10%; width: 120%; max-width: none; max-height: 40%; }
+  #sakura-canvas { position: absolute; inset: 0; display: block; opacity: 0.9;}
+
+  /* 主 UI */
+  .stage { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding-top: 15px; }
+  
+  .header { font-size: 16px; font-weight: 900; color: #1a2a1c; text-shadow: 1px 1px 0 rgba(255,255,255,0.5); letter-spacing: 2px; font-family: monospace; }
+  
+  /* 模式切换 */
+  .mode-switch { 
+    position: relative; display: flex; width: 140px; height: 34px; 
+    background: #e0e0e0; border-radius: 6px; padding: 3px;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.2), 0 1px 0 rgba(255,255,255,0.8);
+    border: 1px solid #ccc;
+  }
+  .mode-thumb { 
+    position: absolute; top: 3px; left: 3px; width: calc(50% - 3px); height: calc(100% - 6px); 
+    border-radius: 4px; background: linear-gradient(180deg, #fff, #d0d0d0); 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,1);
+    transition: transform 0.3s var(--ease-spring); 
+  }
+  .mode-switch[data-mode="empty"] .mode-thumb { transform: translateX(100%); }
+  .mode-opt { 
+    position: relative; z-index: 2; flex: 1; display: flex; align-items: center; justify-content: center; 
+    font-size: 13px; font-weight: 800; color: #666; background: none; border: none; font-family: monospace;
+  }
+  .mode-opt.active { color: #111; text-shadow: 0 1px 0 #fff; }
+
+  /* 底部小卡牌阵列 */
+  .cards { display: flex; gap: 6px; justify-content: center; perspective: 800px; }
+  .card-mini {
+    width: 46px; height: 68px; border-radius: 6px; 
+    display: flex; flex-direction: column; align-items: center;
+    transition: all 0.3s; position: relative; overflow: hidden;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.4); 
+    border: 1px solid rgba(0,0,0,0.2);
+  }
   .card-mini.theme-pink { background: linear-gradient(135deg, var(--pink-light) 0%, var(--pink-main) 50%, var(--pink-dark) 100%); }
   .card-mini.theme-purple { background: linear-gradient(135deg, #a78bfa 0%, var(--purple-main) 50%, var(--purple-dark) 100%); }
   
@@ -62,212 +153,314 @@
     pointer-events: none;
   }
   .card-mini::after {
-    content: ''; position: absolute; top: 8px; left: 10%; right: 10%; height: 2px;
-    border-bottom: 1.5px dashed rgba(255,255,255,0.5);
+    content: ''; position: absolute; top: 5px; left: 10%; right: 10%; height: 1px;
+    border-bottom: 1px dashed rgba(255,255,255,0.5);
     pointer-events: none;
   }
-
-  .card-mini .mini-num {
-    position: absolute; top: 12px; left: 10px; z-index: 3;
-    font-size: 13px; font-weight: 900; color: rgba(255,255,255,0.9); font-family: "Georgia", serif;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
-  }
+  .card-mini .mini-num { position: absolute; top: 6px; left: 6px; z-index: 3; font-size: 10px; font-weight: 900; color: #fff; font-family: monospace; text-shadow: 0 1px 1px rgba(0,0,0,0.5);}
+  .mini-star-wrap { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: 26px; height: 26px; z-index: 2; }
+  .mini-star-wrap svg { width: 100%; height: 100%; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3)); }
   
-  .mini-star-wrap { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; z-index: 2; }
-  .mini-star-wrap svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
-  
-  .eye-group { display: flex; gap: 6px; justify-content: center; align-items: center; position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%); z-index: 3; }
-  .eye { width: 5px; height: 6px; background: #111; border-radius: 50%; position: relative; animation: blink 4s infinite; }
-  .eye::after { content: ''; position: absolute; top: 1px; left: 1px; width: 2px; height: 2px; background: #fff; border-radius: 50%; }
+  .eye-group { display: flex; gap: 3px; justify-content: center; align-items: center; position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%); z-index: 3; }
+  .eye { width: 3.5px; height: 4.5px; background: #111; border-radius: 50%; animation: blink 4s infinite; }
+  .eye::after { content: ''; position: absolute; top: 1px; left: 1px; width: 1px; height: 1px; background: #fff; border-radius: 50%; }
   @keyframes blink { 0%, 96%, 98% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } 99% { transform: scaleY(0.1); } }
   
-  .card-mini.pickable { animation: breathe 2.5s infinite; cursor: pointer; border-color: rgba(255,215,110,0.8); }
-  @keyframes breathe {
-    0%,100% { box-shadow: 0 0 15px rgba(255,215,110,0.4), 0 6px 15px rgba(0,0,0,0.2); transform: scale(1); }
-    50% { box-shadow: 0 0 35px rgba(255,215,110,0.8), 0 6px 15px rgba(0,0,0,0.2); transform: scale(1.05); }
+  .card-mini.pickable { animation: breathe 2s infinite; cursor: pointer; border-color: rgba(255,215,110,0.8); }
+  @keyframes breathe { 
+    0%,100% { box-shadow: 0 0 10px rgba(255,215,110,0.6), 0 3px 6px rgba(0,0,0,0.4); transform: scale(1); } 
+    50% { box-shadow: 0 0 20px rgba(255,215,110,1), 0 3px 6px rgba(0,0,0,0.4); transform: scale(1.05); } 
   }
 
-  /* ====== 翻开后的卡牌 ====== */
+  /* 翻开后的卡牌 */
   .card-mini.flipped::before, .card-mini.flipped::after { display: none; } 
   .card-mini.flipped .mini-num, .card-mini.flipped .mini-star-wrap { display: none; }
+  .card-mini.flipped.red { background: radial-gradient(circle at 50% 30%, #5a1220 0%, #2a0510 50%, #0a0204 100%); border-color: #ff5a6e; box-shadow: inset 0 0 10px rgba(255,90,110,0.5); }
+  .card-mini.flipped.green { background: radial-gradient(circle at 50% 30%, #0a3a20 0%, #041810 50%, #010604 100%); border-color: #2ddc78; box-shadow: inset 0 0 10px rgba(45,220,120,0.5); }
+  .card-mini.flipped.ghost { background: linear-gradient(160deg, rgba(80, 90, 130, 0.6), rgba(20, 20, 40, 0.9)); border: 1px dashed rgba(160, 180, 255, 0.6); box-shadow: none; }
+  .mini-svg { width: 34px; height: 34px; position: absolute; top: 6px; display: none; z-index: 3; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5)); }
+  .mini-name { display: none; position: absolute; bottom: 14px; font-size: 8px; font-weight: 800; color: #fff; z-index: 3; font-family: monospace; text-shadow: 0 1px 2px #000;}
+  .mini-pips { display: flex; gap: 2px; position: absolute; bottom: 4px; z-index: 3; }
+  .mini-pip { width: 5px; height: 5px; border-radius: 50%; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.3); }
+  .mini-pip.red { background: #ff3d52; box-shadow: 0 0 4px #ff3d52; border-color: #ff8b98; }
+  .mini-pip.green { background: #2ddc78; box-shadow: 0 0 4px #2ddc78; border-color: #8dffb8; }
+
+  .msg { font-size: 11px; color: #333; font-family: monospace; font-weight: 800; text-align: center; margin-top: 5px; }
   
-  .card-mini.flipped.red { background: radial-gradient(circle at 50% 30%, #5a1220 0%, #2a0510 50%, #0a0204 100%); border-color: #ff5a6e; box-shadow: 0 0 20px rgba(255,90,110,0.5); }
-  .card-mini.flipped.green { background: radial-gradient(circle at 50% 30%, #0a3a20 0%, #041810 50%, #010604 100%); border-color: #2ddc78; box-shadow: 0 0 20px rgba(45,220,120,0.5); }
-  .card-mini.flipped.ghost { 
-    background: linear-gradient(160deg, rgba(80, 90, 130, 0.4), rgba(20, 20, 40, 0.8)); 
-    border: 1.5px dashed rgba(160, 180, 255, 0.5); 
-    box-shadow: inset 0 0 15px rgba(100, 120, 200, 0.2), 0 0 15px rgba(100, 120, 200, 0.1);
-  }
-
-  .mini-svg { width: 44px; height: 44px; position: absolute; top: 8px; display: none; z-index: 3; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
-  .mini-name { display: none; position: absolute; bottom: 20px; font-size: 11px; font-weight: 800; color: #fff; z-index: 3; }
-  
-  .mini-pips { display: flex; gap: 4px; position: absolute; bottom: 6px; z-index: 3; }
-  .mini-pip { width: 7px; height: 7px; border-radius: 50%; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); }
-  .mini-pip.red { background: #ff3d52; box-shadow: 0 0 6px #ff3d52; border-color: #ff8b98; }
-  .mini-pip.green { background: #2ddc78; box-shadow: 0 0 6px #2ddc78; border-color: #8dffb8; }
-
-  .msg { font-size: 14px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-  .btn { padding: 12px 36px; border-radius: 99px; font-weight: 700; color: #666; background: #fff; border: 1px solid #ddd; box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer; }
-
-  /* ================= 卡包覆盖层 ================= */
-  .overlay { position: fixed; inset: 0; z-index: 100; pointer-events: none; display: flex; align-items: center; justify-content: center; perspective: 1500px; overflow: hidden; background: rgba(0,0,0,0.4); opacity: 0; transition: opacity 0.3s; }
+  /* ================= 卡包覆盖层 (修复坐标错位) ================= */
+  .overlay { position: absolute; inset: 0; z-index: 100; pointer-events: none; display: flex; align-items: center; justify-content: center; perspective: 800px; overflow: hidden; background: rgba(0,0,0,0.6); opacity: 0; transition: opacity 0.3s; }
   .overlay.active { pointer-events: auto; opacity: 1; }
 
   .pack-container {
-    position: relative; width: 300px; height: 440px; perspective: 1000px; 
+    position: relative; width: 190px; height: 280px; perspective: 800px; 
     opacity: 0; transform: scale(0.8); transition: transform 0.5s var(--ease-spring), opacity 0.3s;
-    filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5));
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.8));
   }
   .overlay.active .pack-container { opacity: 1; transform: scale(1); }
   .overlay.torn .pack-container { opacity: 0; pointer-events: none; transform: scale(1.1) translateY(-50px); }
 
-  .pack-layers { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 20px rgba(0,0,0,0.2); }
-  
-  /* 底层彩虹 */
-  .layer-rainbow {
-    position: absolute; inset: 0; z-index: 1;
-    background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
-    background-size: 200% 100%; animation: rainbowMove 3s linear infinite;
-  }
-  @keyframes rainbowMove { 100% { background-position: 200% 0; } }
-
-  /* 顶层封面 */
-  .layer-cover {
-    position: absolute; inset: 0; z-index: 2;
+  /* 卡包主体：覆盖整个容器，作为裁剪的基底 */
+  .layer-body {
+    position: absolute; inset: 0;
     background: linear-gradient(135deg, var(--pink-light) 0%, var(--pink-main) 40%, var(--pink-dark) 100%);
-    /* 初始状态无裁剪，JS会动态修改 */
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    transition: clip-path 0.1s ease-out;
+    border-radius: 8px;
+    box-shadow: inset 0 -5px 10px rgba(0,0,0,0.2);
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    transition: clip-path 0.05s linear;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
-  .layer-cover.purple { background: linear-gradient(135deg, #a78bfa 0%, var(--purple-main) 40%, var(--purple-dark) 100%); }
+  .layer-body.purple { background: linear-gradient(135deg, #a78bfa 0%, var(--purple-main) 40%, var(--purple-dark) 100%); }
+  
+  /* 包装高光 */
+  .layer-body::before { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.3) 25%, transparent 30%, transparent 70%, rgba(255,255,255,0.15) 75%, transparent 80%); pointer-events: none; z-index: 2; }
 
-  .layer-cover::before {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.3) 25%, transparent 30%, transparent 70%, rgba(255,255,255,0.15) 75%, transparent 80%);
-    z-index: 5; pointer-events: none;
-  }
-
+  /* 底部封口锯齿 */
   .pack-seal-bottom {
-    position: absolute; bottom: 0; left: 0; right: 0; height: 30px; z-index: 3;
-    background: inherit; border-top: 1px solid rgba(255,255,255,0.1);
-    -webkit-mask-image: radial-gradient(circle at 10px 0px, transparent 10px, black 11px), linear-gradient(black, black);
-    -webkit-mask-size: 20px 100%, 100% calc(100% - 10px);
-    -webkit-mask-position: 0 10px, 0 0;
+    position: absolute; bottom: 0; left: 0; right: 0; height: 15px; z-index: 3;
+    background: inherit; border-top: 1px solid rgba(255,255,255,0.2);
+    border-radius: 0 0 8px 8px;
+    -webkit-mask-image: radial-gradient(circle at 6px 0px, transparent 6px, black 7px), linear-gradient(black, black);
+    -webkit-mask-size: 12px 100%, 100% calc(100% - 6px);
+    -webkit-mask-position: 0 6px, 0 0;
     -webkit-mask-repeat: repeat-x, no-repeat;
   }
 
-  .pack-text-holo { position: absolute; top: 60px; left: 20px; color: #fff; font-size: 36px; font-weight: 900; letter-spacing: -1px; z-index: 6; text-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-  .pack-text-type { position: absolute; top: 75px; right: 20px; color: rgba(255,255,255,0.9); font-size: 12px; font-weight: 700; letter-spacing: 1px; z-index: 6; }
-  .pack-text-bottom { position: absolute; bottom: 40px; left: 20px; color: rgba(255,255,255,0.9); font-size: 14px; font-weight: 600; z-index: 6; }
-  .pack-text-count { position: absolute; bottom: 40px; right: 20px; color: rgba(255,255,255,0.9); font-size: 14px; font-weight: 600; z-index: 6; }
+  /* 卡包文字 */
+  .pack-content { position: absolute; inset: 0; pointer-events: none; z-index: 3;}
+  .pack-text-holo { position: absolute; top: 20px; left: 15px; color: #fff; font-size: 22px; font-weight: 900; letter-spacing: -1px; text-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+  .pack-text-type { position: absolute; top: 28px; right: 15px; color: rgba(255,255,255,0.9); font-size: 8px; font-weight: 700; }
+  .pack-text-bottom { position: absolute; bottom: 22px; left: 15px; color: rgba(255,255,255,0.9); font-size: 9px; font-weight: 600; }
+  .pack-text-count { position: absolute; bottom: 22px; right: 15px; color: rgba(255,255,255,0.9); font-size: 9px; font-weight: 600; }
 
-  /* 镭射 3D 星星 */
-  .holo-star-container {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 180px; height: 180px; z-index: 6; animation: floatStar 4s ease-in-out infinite;
-  }
+  /* 镭射星星 */
+  .holo-star-container { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 110px; height: 110px; z-index: 6; animation: floatStar 4s ease-in-out infinite; }
   @keyframes floatStar { 0%,100%{ transform: translate(-50%, -50%) scale(1) } 50%{ transform: translate(-50%, -53%) scale(1.03) } }
-  .holo-star-svg { width: 100%; height: 100%; filter: drop-shadow(0 15px 25px rgba(0,0,0,0.3)); }
-  
-  .star-eye-group { display: flex; gap: 22px; justify-content: center; align-items: center; position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%); z-index: 7; }
-  .star-eye { width: 12px; height: 14px; background: #111; border-radius: 50%; position: relative; animation: blink 4s infinite; }
-  .star-eye::after { content: ''; position: absolute; top: 2px; left: 2px; width: 4px; height: 4px; background: #fff; border-radius: 50%; }
-  
-  .star-blush { position: absolute; top: 58%; left: 50%; transform: translate(-50%, 0); width: 110px; height: 20px; display: flex; justify-content: space-between; z-index: 6; }
-  .blush { width: 22px; height: 10px; background: #ff7b93; border-radius: 50%; filter: blur(4px); opacity: 0.9; }
+  .holo-star-svg { width: 100%; height: 100%; filter: drop-shadow(0 8px 15px rgba(0,0,0,0.4)); }
+  .star-eye-group { display: flex; gap: 14px; justify-content: center; align-items: center; position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%); z-index: 7; }
+  .star-eye { width: 8px; height: 10px; background: #111; border-radius: 50%; animation: blink 4s infinite; }
+  .star-eye::after { content: ''; position: absolute; top: 1px; left: 1px; width: 3px; height: 3px; background: #fff; border-radius: 50%; }
+  .star-blush { position: absolute; top: 58%; left: 50%; transform: translate(-50%, 0); width: 70px; height: 15px; display: flex; justify-content: space-between; z-index: 6; }
+  .blush { width: 15px; height: 6px; background: #ff7b93; border-radius: 50%; filter: blur(2px); opacity: 0.9; }
 
-  /* ================= 真实卷曲封条 ================= */
-  .tear-interact-zone { position: absolute; top: 0; left: 0; right: 0; height: 80px; z-index: 20; cursor: grab; }
-  .tear-hint { position: absolute; top: 15px; left: 20px; pointer-events: none; display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.9); font-size: 10px; font-weight: 800; letter-spacing: 2px; }
-  .tear-hint-line { width: 40px; height: 2px; border-bottom: 2px dashed rgba(255,255,255,0.6); }
+  /* 撕纸热区：覆盖整个卡包，随便怎么划都能触发 */
+  .tear-interact-zone { position: absolute; inset: 0; z-index: 20; cursor: grab; }
+  .tear-hint { position: absolute; top: 8px; left: 15px; pointer-events: none; display: flex; align-items: center; gap: 5px; color: rgba(255,255,255,0.9); font-size: 7px; font-weight: 800; letter-spacing: 1px; z-index: 21; font-family: monospace;}
+  .tear-hint-line { width: 20px; height: 1px; border-bottom: 1px dashed rgba(255,255,255,0.6); }
 
-  .torn-flap {
-    position: absolute; top: 0; left: 0; width: 100%; height: 40px; z-index: 21;
+  /* 被撕下的那一层皮 (完美贴合顶部) */
+  .tear-piece {
+    position: absolute; top: 0; left: 0; right: 0; height: 30px; /* 撕开的厚度 */
     background: linear-gradient(135deg, var(--pink-light) 0%, var(--pink-main) 40%, var(--pink-dark) 100%);
-    pointer-events: none; opacity: 1; 
-    transform-origin: top left; will-change: transform, opacity;
-    border-radius: 16px 16px 0 0;
-    /* 默认隐藏在顶部 */
-    transform: translateY(-100%);
+    border-radius: 8px 8px 0 0;
+    background-image: repeating-linear-gradient(90deg, transparent, transparent 1px, rgba(0,0,0,0.15) 1px, rgba(0,0,0,0.15) 3px);
+    -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+    transform-origin: top left; z-index: 21; pointer-events: none;
   }
-  .torn-flap.purple { background: linear-gradient(135deg, #a78bfa 0%, var(--purple-main) 40%, var(--purple-dark) 100%); }
-  
-  /* 封条卷曲的彩虹背面 */
-  .torn-flap::after {
-    content: ''; position: absolute; inset: 0; border-radius: inherit;
-    background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
-    mix-blend-mode: multiply; opacity: 0.9;
-    border-bottom: 2px dashed rgba(255,255,255,0.8);
-  }
+  .tear-piece.purple { background: linear-gradient(135deg, #a78bfa 0%, var(--purple-main) 40%, var(--purple-dark) 100%); }
+  /* 彩虹反光 */
+  .tear-piece::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000); mix-blend-mode: color-dodge; opacity: 0; transition: opacity 0.1s; border-radius: inherit;}
+  .overlay.tearing .tear-piece::after { opacity: 0.8; }
 
-  /* ================= 结果镭射大卡 ================= */
-  .holo-card { position: absolute; width: 300px; height: 480px; border-radius: 16px; transform-style: preserve-3d; opacity: 0; pointer-events: none; transition: transform 0.1s ease-out, opacity 0.4s; z-index: 105; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  /* 结果大卡 */
+  .holo-card { position: absolute; width: 190px; height: 300px; border-radius: 10px; transform-style: preserve-3d; opacity: 0; pointer-events: none; transition: transform 0.1s ease-out, opacity 0.4s; z-index: 105; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .holo-card.show { opacity: 1; pointer-events: auto; }
   .overlay.torn .holo-card { opacity: 1; transform: scale(1); }
-
-  .holo-bg { position: absolute; inset: 0; border-radius: inherit; background: #0a0a0a; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 30px rgba(0,0,0,0.9); }
+  .holo-bg { position: absolute; inset: 0; border-radius: inherit; background: #0a0a0a; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.9); }
   .holo-card.red .holo-bg { background: radial-gradient(circle at 50% 50%, #2a050a 0%, #050102 100%); }
   .holo-card.green .holo-bg { background: radial-gradient(circle at 50% 50%, #052a15 0%, #010502 100%); }
-
-  .holo-border { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; border: 2px solid #fff; }
-  .holo-card.red .holo-border { border-color: rgba(255,100,120,0.8); box-shadow: inset 0 0 20px rgba(255,60,80,0.5), 0 0 20px rgba(255,60,80,0.6); }
-  .holo-card.green .holo-border { border-color: rgba(100,255,150,0.8); box-shadow: inset 0 0 20px rgba(60,255,120,0.5), 0 0 20px rgba(60,255,120,0.6); }
-
-  .holo-geometry { position: absolute; inset: 12px; border-radius: 8px; pointer-events: none; z-index: 3; border: 1px solid rgba(255,255,255,0.15); background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 20px 20px; background-position: center; mask-image: radial-gradient(circle at 50% 50%, black 20%, transparent 80%); }
-  .holo-geometry::before, .holo-geometry::after { content: ''; position: absolute; width: 30px; height: 30px; border: 1px solid rgba(255,255,255,0.4); pointer-events: none; }
-  .holo-geometry::before { top: 8px; left: 8px; border-right: none; border-bottom: none; }
-  .holo-geometry::after { bottom: 8px; right: 8px; border-left: none; border-top: none; }
-
-  .holo-text-top { position: absolute; top: 22px; font-size: 8px; letter-spacing: 4px; font-family: monospace; color: rgba(255,255,255,0.6); z-index: 4; }
-  .holo-text-bot { position: absolute; bottom: 22px; font-size: 8px; letter-spacing: 4px; font-family: monospace; color: rgba(255,255,255,0.6); z-index: 4; }
-
-  .holo-core { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 180px; height: 180px; z-index: 5; pointer-events: none; }
+  .holo-border { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; border: 1px solid #fff; }
+  .holo-card.red .holo-border { border-color: rgba(255,100,120,0.8); box-shadow: inset 0 0 10px rgba(255,60,80,0.5), 0 0 15px rgba(255,60,80,0.6); }
+  .holo-card.green .holo-border { border-color: rgba(100,255,150,0.8); box-shadow: inset 0 0 10px rgba(60,255,120,0.5), 0 0 15px rgba(60,255,120,0.6); }
+  .holo-geometry { position: absolute; inset: 8px; border-radius: 6px; pointer-events: none; z-index: 3; border: 1px solid rgba(255,255,255,0.15); background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 10px 10px; background-position: center; mask-image: radial-gradient(circle at 50% 50%, black 20%, transparent 80%); }
+  .holo-text-top { position: absolute; top: 12px; font-size: 6px; letter-spacing: 2px; font-family: monospace; color: rgba(255,255,255,0.6); z-index: 4; }
+  .holo-text-bot { position: absolute; bottom: 12px; font-size: 6px; letter-spacing: 2px; font-family: monospace; color: rgba(255,255,255,0.6); z-index: 4; }
+  .holo-core { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 110px; height: 110px; z-index: 5; pointer-events: none; }
   .core-circle { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.3); animation: rotateSlow 30s linear infinite reverse; }
-  .core-circle-inner { position: absolute; inset: 20px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); }
-  .core-star { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 240px; height: 240px; background: radial-gradient(circle, #fff 0%, transparent 60%); clip-path: polygon(50% 0%, 55% 45%, 100% 50%, 55% 55%, 50% 100%, 45% 55%, 0% 50%, 45% 45%); }
-  .holo-card.red .core-star { filter: drop-shadow(0 0 15px #ff3d52); }
-  .holo-card.green .core-star { filter: drop-shadow(0 0 15px #2ddc78); }
-
-  .core-orb { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, rgba(255,255,255,0.5) 20%, transparent 60%), conic-gradient(from 0deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000); box-shadow: inset 0 0 10px #fff, 0 0 20px rgba(255,255,255,0.8); animation: rainbowShift 5s linear infinite; }
+  .core-circle-inner { position: absolute; inset: 15px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); }
+  .core-star { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 140px; height: 140px; background: radial-gradient(circle, #fff 0%, transparent 60%); clip-path: polygon(50% 0%, 55% 45%, 100% 50%, 55% 55%, 50% 100%, 45% 55%, 0% 50%, 45% 45%); }
+  .holo-card.red .core-star { filter: drop-shadow(0 0 8px #ff3d52); }
+  .holo-card.green .core-star { filter: drop-shadow(0 0 8px #2ddc78); }
+  .core-orb { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, rgba(255,255,255,0.5) 20%, transparent 60%), conic-gradient(from 0deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000); box-shadow: inset 0 0 10px #fff, 0 0 15px rgba(255,255,255,0.8); animation: rainbowShift 5s linear infinite; }
   @keyframes rainbowShift { 100% { filter: hue-rotate(360deg); } }
-
-  .holo-figure { position: absolute; width: 150px; height: 170px; top: 26%; left: 50%; transform: translateX(-50%); z-index: 8; filter: drop-shadow(0 15px 25px rgba(0,0,0,0.9)); }
-  .holo-name { position: absolute; bottom: 22%; font-size: 24px; font-weight: 900; letter-spacing: 8px; z-index: 8; text-shadow: 0 2px 10px #000; }
+  .holo-figure { position: absolute; width: 100px; height: 110px; top: 24%; left: 50%; transform: translateX(-50%); z-index: 8; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.9)); }
+  .holo-name { position: absolute; bottom: 22%; font-size: 16px; font-weight: 900; letter-spacing: 4px; z-index: 8; text-shadow: 0 2px 10px #000; }
   .holo-card.red .holo-name { color: #ffd8cc; }
   .holo-card.green .holo-name { color: #d8ffe8; }
-
-  .holo-pips { position: absolute; bottom: 12%; display: flex; gap: 8px; z-index: 8; }
-  .holo-pip { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.6); }
-  .holo-card.red .holo-pip.on { background: #ff3d52; box-shadow: 0 0 12px #ff3d52; border-color: #ff8b98; }
-  .holo-card.green .holo-pip.on { background: #2ddc78; box-shadow: 0 0 12px #2ddc78; border-color: #8dffb8; }
-
+  .holo-pips { position: absolute; bottom: 12%; display: flex; gap: 4px; z-index: 8; }
+  .holo-pip { width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.6); }
+  .holo-card.red .holo-pip.on { background: #ff3d52; box-shadow: 0 0 6px #ff3d52; border-color: #ff8b98; }
+  .holo-card.green .holo-pip.on { background: #2ddc78; box-shadow: 0 0 6px #2ddc78; border-color: #8dffb8; }
   .holo-foil { position: absolute; inset: 0; border-radius: inherit; z-index: 10; pointer-events: none; background: repeating-linear-gradient(45deg, rgba(255,255,255,0.1) 0 2px, transparent 2px 4px), conic-gradient(from 0deg, rgba(255,0,0,0.3), rgba(255,0,0.3), rgba(0,255,0,0.3), rgba(0,255,255,0.3), rgba(0,0,255,0.3), rgba(255,0,255,0.3), rgba(255,0,0,0.3)); mix-blend-mode: color-dodge; opacity: 0.4; }
   .holo-shine { position: absolute; inset: 0; border-radius: inherit; z-index: 11; pointer-events: none; background: radial-gradient(circle at var(--bg-x, 50%) var(--bg-y, 50%), rgba(255,255,255,0.8) 0%, transparent 40%); mix-blend-mode: overlay; opacity: 0.8; }
   .holo-glare { position: absolute; inset: 0; border-radius: inherit; z-index: 12; pointer-events: none; background: linear-gradient(115deg, transparent 20%, rgba(255,100,100,0.4) 35%, rgba(255,255,100,0.6) 40%, rgba(100,255,100,0.4) 45%, rgba(100,200,255,0.6) 50%, rgba(200,100,255,0.4) 55%, transparent 70%); background-size: 200% 200%; background-position: var(--bg-x, 50%) var(--bg-y, 50%); mix-blend-mode: color-dodge; opacity: 0.7; }
+  
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 90; pointer-events: none; }
+  #fx { position: absolute; inset: 0; z-index: 85; pointer-events: none; }
 
-  .flash { position: fixed; inset: 0; background: #fff; opacity: 0; z-index: 90; pointer-events: none; }
-  #fx { position: fixed; inset: 0; z-index: 85; pointer-events: none; }
+  /* ================= 底部操作区 ================= */
+  .console-bottom { flex: 1; display: flex; flex-direction: column; padding: 10px 20px 20px 20px; }
+  .btn-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 15px; }
+  .btn-3d {
+    background: linear-gradient(180deg, #fdfdfd 0%, #e0e0e0 100%);
+    border: 1px solid #c0c0c0; border-radius: 6px; padding: 10px 0;
+    font-size: 12px; font-weight: 600; color: #333;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.1), inset 0 1px 0 #fff;
+    text-align: center; cursor: pointer; font-family: monospace;
+  }
+  .btn-3d:active { box-shadow: inset 0 3px 5px rgba(0,0,0,0.2); background: #d0d0d0; }
+  .btn-large {
+    grid-column: span 4;
+    background: linear-gradient(180deg, #333 0%, #000 100%);
+    color: #fff; padding: 15px 0; font-size: 16px; font-weight: 800;
+    border: 1px solid #000; box-shadow: 0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+    border-radius: 6px; margin-top: 5px; cursor: pointer; font-family: monospace; letter-spacing: 2px;
+  }
+  .btn-large:active { box-shadow: inset 0 3px 8px rgba(0,0,0,0.8); background: #111; }
 
-  <defs>
-    <linearGradient id="starGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffb8d0" />
-      <stop offset="30%" stop-color="#fff7b0" />
-      <stop offset="50%" stop-color="#b0ffc0" />
-      <stop offset="70%" stop-color="#b0e0ff" />
-      <stop offset="100%" stop-color="#d0b0ff" />
-    </linearGradient>
-  </defs>
+  .brand-footer { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: auto; color: #555; font-size: 14px; font-weight: 700; letter-spacing: 1px; }
+  .brand-logo { width: 24px; height: 24px; background: #d32f2f; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 900; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-text span { font-size: 8px; color: #888; font-weight: 400; }
 </style>
 </head>
 <body>
 
+<div class="console">
+  
+  <!-- 顶栏 -->
+  <div class="top-bar">
+    <div class="top-bar-title">HOLO TCG</div>
+    <!-- 反向开关 -->
+    <div class="reverse-switch" id="reverseToggle">
+      <span>反向</span>
+      <div class="toggle-indicator"></div>
+    </div>
+  </div>
+
+  <!-- 屏幕外框 -->
+  <div class="screen-bezel">
+    <div class="screen" id="gameScreen">
+      
+      <!-- 背景与樱花 -->
+      <div class="bg-wrapper" id="bg-wrapper">
+        <div class="bg-sky"></div>
+        <div class="fuji">
+          <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice">
+            <path d="M0,600 L0,480 Q200,450 400,510 T800,480 T1200,520 T1440,490 L1440,600 Z" fill="#1d2645" opacity="0.6"/>
+            <path d="M-100,600 L300,600 Q500,550 700,300 C750,230 780,210 820,210 C860,210 890,230 940,300 Q1140,550 1540,600 Z" fill="url(#mountainBody)"/>
+            <path d="M820,210 C860,210 890,230 940,300 Q1140,550 1540,600 L820,600 Z" fill="url(#mountainShadow)"/>
+            <path d="M700,300 C750,230 780,210 820,210 C860,210 890,230 940,300 L890,320 L860,280 L830,330 L820,270 L790,340 L760,280 L730,320 L700,300 Z" fill="url(#snowCap)"/>
+          </svg>
+        </div>
+        <div class="tree-layer">
+          <svg class="tree-svg tree-left" viewBox="0 0 400 400"><use href="#thick-branch" /></svg>
+          <svg class="tree-svg tree-right" viewBox="0 0 400 400"><use href="#thick-branch" /></svg>
+          <svg class="tree-svg tree-bottom" viewBox="0 0 400 400"><use href="#thick-branch" transform="translate(0, 100) scale(1.5)"/></svg>
+        </div>
+        <canvas id="sakura-canvas"></canvas>
+      </div>
+
+      <!-- UI 层 -->
+      <div class="stage">
+        <div class="header">SYSTEM READY</div>
+        <div class="mode-switch" id="modeSwitch" data-mode="more">
+          <div class="mode-thumb"></div>
+          <button class="mode-opt active" data-mode="more">多</button>
+          <button class="mode-opt" data-mode="empty">空</button>
+        </div>
+        <div class="cards" id="cards"></div>
+        <div class="msg" id="msg">点击 3、4、5 号</div>
+      </div>
+
+      <!-- 抽卡覆盖层 -->
+      <div class="overlay" id="overlay">
+        <div class="pack-container" id="packContainer">
+          <!-- 卡包整体(被裁剪) -->
+          <div class="layer-body" id="layerBody">
+            <div class="pack-seal-bottom"></div>
+            <div class="pack-content">
+              <div class="pack-text-holo">holo</div>
+              <div class="pack-text-type" id="packTextType">BUBBLEGUM</div>
+              <div class="pack-text-bottom">Card pack</div>
+              <div class="pack-text-count">5 cards</div>
+              <div class="holo-star-container">
+                <svg class="holo-star-svg" viewBox="0 0 100 100">
+                  <path d="M50 5 Q55 45 95 50 Q55 55 50 95 Q45 55 5 50 Q45 45 50 5 Z" fill="url(#starGradient)" stroke="#fff" stroke-width="2.5"/>
+                  <path d="M50 15 Q52 42 85 50 Q52 58 50 85 Q48 58 15 50 Q48 42 50 15 Z" fill="rgba(255,255,255,0.4)" filter="blur(2px)"/>
+                </svg>
+                <div class="star-eye-group"><div class="star-eye"></div><div class="star-eye"></div></div>
+                <div class="star-blush"><div class="blush"></div><div class="blush"></div></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 全屏拖拽热区 -->
+          <div class="tear-interact-zone" id="tearZone">
+            <div class="tear-hint" id="tearHint">TEAR HERE <div class="tear-hint-line"></div></div>
+          </div>
+          
+          <!-- 撕下来的那层皮 -->
+          <div class="tear-piece" id="tearPiece"></div>
+        </div>
+
+        <!-- 结果大卡 -->
+        <div class="holo-card" id="holoCard">
+          <div class="holo-bg"></div>
+          <div class="holo-border"></div>
+          <div class="holo-geometry"></div>
+          <div class="holo-text-top">ARCHIVE · 501</div>
+          <div class="holo-text-bot">PRISM COLLECTIBLE</div>
+          <div class="holo-core">
+            <div class="core-circle"></div><div class="core-circle-inner"></div><div class="core-star"></div><div class="core-orb"></div>
+          </div>
+          <svg class="holo-figure" viewBox="0 0 100 120"><use id="holoUse"/></svg>
+          <div class="holo-name" id="holoName"></div>
+          <div class="holo-pips" id="holoPips"></div>
+          <div class="holo-foil"></div><div class="holo-shine"></div><div class="holo-glare"></div>
+        </div>
+      </div>
+
+      <div class="flash" id="flash"></div>
+      <canvas id="fx"></canvas>
+      
+    </div> <!-- end screen -->
+  </div> <!-- end screen-bezel -->
+
+  <!-- 底部操作区 -->
+  <div class="console-bottom">
+    <div class="btn-group">
+      <div class="btn-3d">牛奶</div>
+      <div class="btn-3d">咖啡</div>
+      <div class="btn-3d">汽车</div>
+      <div class="btn-3d">飞机</div>
+    </div>
+    <button class="btn-large" id="restartBtn">一键翻卡 (START)</button>
+    
+    <div class="brand-footer">
+      <div class="brand-logo">H</div>
+      <div class="brand-text">
+        HOLO FINTECH
+        <span>HOLO FUTURES</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 角色/背景 SVG 资源 -->
 <svg width="0" height="0" style="position:absolute; overflow:hidden;" aria-hidden="true">
   <defs>
-    <linearGradient id="mountainBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5a82"/><stop offset="0.4" stop-color="#273354"/><stop offset="1" stop-color="#141a30"/></linearGradient>
-    <linearGradient id="mountainShadow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c0f1d" stop-opacity="0.8"/><stop offset="0.5" stop-color="#1d2645" stop-opacity="0.2"/><stop offset="1" stop-color="#0c0f1d" stop-opacity="0"/></linearGradient>
+    <linearGradient id="starGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb8d0" /><stop offset="30%" stop-color="#fff7b0" /><stop offset="50%" stop-color="#b0ffc0" /><stop offset="70%" stop-color="#b0e0ff" /><stop offset="100%" stop-color="#d0b0ff" />
+    </linearGradient>
+    <linearGradient id="mountainBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b7c94"/><stop offset="0.4" stop-color="#4a576b"/><stop offset="1" stop-color="#2c3545"/></linearGradient>
+    <linearGradient id="mountainShadow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c2230" stop-opacity="0.8"/><stop offset="0.5" stop-color="#3a4659" stop-opacity="0.2"/><stop offset="1" stop-color="#1c2230" stop-opacity="0"/></linearGradient>
     <linearGradient id="snowCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#e8edf5"/><stop offset="1" stop-color="#b6c2d9"/></linearGradient>
-    <g id="blossom-cluster"><circle cx="0" cy="0" r="12" fill="#ffc0d0" opacity="0.9"/><circle cx="10" cy="-5" r="10" fill="#ffe4ec" opacity="0.95"/><circle cx="-8" cy="-8" r="14" fill="#ffb0c5" opacity="0.85"/><circle cx="5" cy="8" r="11" fill="#ffd6e0" opacity="0.9"/><circle cx="-5" cy="10" r="9" fill="#ffa0ba" opacity="0.8"/><circle cx="0" cy="0" r="2" fill="#e87a90"/></g>
+    
+    <g id="blossom-cluster">
+      <circle cx="0" cy="0" r="12" fill="#ffc0d0" opacity="0.9"/><circle cx="10" cy="-5" r="10" fill="#ffe4ec" opacity="0.95"/>
+      <circle cx="-8" cy="-8" r="14" fill="#ffb0c5" opacity="0.85"/><circle cx="5" cy="8" r="11" fill="#ffd6e0" opacity="0.9"/>
+      <circle cx="-5" cy="10" r="9" fill="#ffa0ba" opacity="0.8"/><circle cx="0" cy="0" r="2" fill="#e87a90"/>
+    </g>
     <g id="thick-branch">
       <path d="M0,0 Q60,-40 150,10 T300,0" fill="none" stroke="#2c1b1a" stroke-width="12" stroke-linecap="round"/>
       <path d="M80,-25 Q120,-80 160,-120" fill="none" stroke="#2c1b1a" stroke-width="6" stroke-linecap="round"/>
@@ -278,186 +471,41 @@
       <use href="#blossom-cluster" x="320" y="-40" transform="scale(1.4)" /><use href="#blossom-cluster" x="300" y="0" transform="scale(1.6)" />
       <use href="#blossom-cluster" x="80" y="-25" transform="scale(1.1)" /><use href="#blossom-cluster" x="180" y="10" transform="scale(1.2)" />
     </g>
-  </defs>
-</svg>
-
-<div class="bg-wrapper" id="bg-wrapper">
-  <div class="bg-sky"></div>
-  <div class="fuji">
-    <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice">
-      <path d="M0,600 L0,480 Q200,450 400,510 T800,480 T1200,520 T1440,490 L1440,600 Z" fill="#1d2645" opacity="0.6"/>
-      <path d="M-100,600 L300,600 Q500,550 700,300 C750,230 780,210 820,210 C860,210 890,230 940,300 Q1140,550 1540,600 Z" fill="url(#mountainBody)"/>
-      <path d="M820,210 C860,210 890,230 940,300 Q1140,550 1540,600 L820,600 Z" fill="url(#mountainShadow)"/>
-      <path d="M700,300 C750,230 780,210 820,210 C860,210 890,230 940,300 L890,320 L860,280 L830,330 L820,270 L790,340 L760,280 L730,320 L700,300 Z" fill="url(#snowCap)"/>
-    </svg>
-  </div>
-  <div class="tree-layer">
-    <svg class="tree-svg tree-left" viewBox="0 0 400 400"><use href="#thick-branch" /></svg>
-    <svg class="tree-svg tree-right" viewBox="0 0 400 400"><use href="#thick-branch" /></svg>
-    <svg class="tree-svg tree-bottom" viewBox="0 0 400 400"><use href="#thick-branch" transform="translate(0, 100) scale(1.5)"/></svg>
-  </div>
-  <canvas id="sakura-canvas"></canvas>
-</div>
-
-<div class="stage">
-  <div class="header">Card pack</div>
-  
-  <div class="mode-switch" id="modeSwitch" data-mode="more">
-    <div class="mode-thumb"></div>
-    <button class="mode-opt active" data-mode="more">红果果</button>
-    <button class="mode-opt" data-mode="empty">绿泡泡</button>
-  </div>
-  
-  <div class="cards" id="cards"></div>
-  
-  <div class="msg" id="msg">点击 3、4、5 号卡牌开始</div>
-  <button class="btn" id="restart">重 置</button>
-</div>
-
-<button class="reverse-toggle" id="reverseToggle">反向</button>
-
-<!-- 全屏覆盖层 -->
-<div class="overlay" id="overlay">
-  
-  <div class="pack-container" id="packContainer">
-    <!-- 卡包层次 -->
-    <div class="pack-layers">
-      <!-- 1. 底层彩虹 (撕开后露出的部分) -->
-      <div class="layer-rainbow"></div>
-      
-      <!-- 2. 顶层封面 (利用 clip-path 动态切割) -->
-      <div class="layer-cover" id="layerCover">
-        <div class="pack-seal-bottom"></div>
-        <div class="pack-text-holo">holo</div>
-        <div class="pack-text-type" id="packTextType">BUBBLEGUM</div>
-        <div class="pack-text-bottom">Card pack</div>
-        <div class="pack-text-count">5 cards</div>
-
-        <!-- 镭射星星 -->
-        <div class="holo-star-container">
-          <svg class="holo-star-svg" viewBox="0 0 100 100">
-            <path d="M50 5 Q55 45 95 50 Q55 55 50 95 Q45 55 5 50 Q45 45 50 5 Z" fill="url(#starGradient)" stroke="#fff" stroke-width="2.5"/>
-            <path d="M50 15 Q52 42 85 50 Q52 58 50 85 Q48 58 15 50 Q48 42 50 15 Z" fill="rgba(255,255,255,0.4)" filter="blur(2px)"/>
-          </svg>
-          <div class="star-eye-group">
-            <div class="star-eye"></div>
-            <div class="star-eye"></div>
-          </div>
-          <div class="star-blush"><div class="blush"></div><div class="blush"></div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 拖拽热区 (只覆盖顶部) -->
-    <div class="tear-interact-zone" id="tearZone">
-      <div class="tear-hint" id="tearHint">
-        TEAR HERE <div class="tear-hint-line"></div>
-      </div>
-    </div>
-
-    <!-- 被撕下的卷曲碎片 (高精度 3D 模拟与撕边遮罩) -->
-    <div class="torn-flap" id="tornFlap"></div>
-  </div>
-
-  <!-- 结果镭射大卡 -->
-  <div class="holo-card" id="holoCard">
-    <div class="holo-bg"></div>
-    <div class="holo-border"></div>
-    <div class="holo-geometry"></div>
     
-    <div class="holo-text-top">ARCHIVE · 501</div>
-    <div class="holo-text-bot">PRISM COLLECTIBLE</div>
-
-    <div class="holo-core">
-      <div class="core-circle"></div>
-      <div class="core-circle-inner"></div>
-      <div class="core-star"></div>
-      <div class="core-orb"></div>
-    </div>
-
-    <svg class="holo-figure" viewBox="0 0 100 120"><use id="holoUse"/></svg>
-    <div class="holo-name" id="holoName"></div>
-    <div class="holo-pips" id="holoPips"></div>
-
-    <div class="holo-foil"></div>
-    <div class="holo-shine"></div>
-    <div class="holo-glare"></div>
-  </div>
-</div>
-
-<div class="flash" id="flash"></div>
-<canvas id="fx"></canvas>
-
-<!-- ★ 立体 3D 萌系角色库 -->
-<svg width="0" height="0" style="position:absolute; overflow:hidden;">
-  <defs>
-    <!-- 天使立体渐变 -->
-    <radialGradient id="angelBodyGrad" cx="50%" cy="30%" r="70%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="70%" stop-color="#fff3c4"/>
-      <stop offset="100%" stop-color="#e8b820"/>
-    </radialGradient>
-    <radialGradient id="angelWingGrad" cx="0%" cy="0%" r="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#e0e0e0"/>
-    </radialGradient>
-    
-    <!-- 恶魔立体渐变 -->
-    <radialGradient id="demonBodyGrad" cx="50%" cy="30%" r="70%">
-      <stop offset="0%" stop-color="#ff8898"/>
-      <stop offset="70%" stop-color="#ff3b52"/>
-      <stop offset="100%" stop-color="#8c0018"/>
-    </radialGradient>
-    <radialGradient id="demonWingGrad" cx="0%" cy="0%" r="100%">
-      <stop offset="0%" stop-color="#8c0018"/>
-      <stop offset="100%" stop-color="#3a0008"/>
-    </radialGradient>
+    <radialGradient id="angelBodyGrad" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#fff3c4"/><stop offset="100%" stop-color="#e8b820"/></radialGradient>
+    <radialGradient id="angelWingGrad" cx="0%" cy="0%" r="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e0e0e0"/></radialGradient>
+    <radialGradient id="demonBodyGrad" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff8898"/><stop offset="70%" stop-color="#ff3b52"/><stop offset="100%" stop-color="#8c0018"/></radialGradient>
+    <radialGradient id="demonWingGrad" cx="0%" cy="0%" r="100%"><stop offset="0%" stop-color="#8c0018"/><stop offset="100%" stop-color="#3a0008"/></radialGradient>
   </defs>
 
-  <!-- 萌系炽天使 (带立体阴影) -->
   <g id="icon-angel">
     <ellipse cx="50" cy="25" rx="16" ry="4" fill="none" stroke="#ffd45e" stroke-width="3" opacity="0.9" filter="drop-shadow(0 2px 2px rgba(0,0,0,0.2))"/>
-    <!-- 翅膀 -->
     <path d="M35 60 Q10 40 15 65 Q20 75 35 75 Z" fill="url(#angelWingGrad)" stroke="#ccc" stroke-width="1"/>
     <path d="M65 60 Q90 40 85 65 Q80 75 65 75 Z" fill="url(#angelWingGrad)" stroke="#ccc" stroke-width="1"/>
-    <!-- 身体 -->
     <path d="M30 60 Q50 50 70 60 L75 105 Q50 115 25 105 Z" fill="url(#angelBodyGrad)" stroke="#d09f10" stroke-width="1.5"/>
-    <!-- 脸颊高光 -->
     <ellipse cx="50" cy="65" rx="15" ry="8" fill="#ffffff" opacity="0.4" filter="blur(2px)"/>
-    <!-- 眼睛 -->
     <g style="animation: blink 4s infinite;">
-      <circle cx="42" cy="72" r="3.5" fill="#222"/>
-      <circle cx="43" cy="71" r="1.2" fill="#fff"/>
-      <circle cx="58" cy="72" r="3.5" fill="#222"/>
-      <circle cx="59" cy="71" r="1.2" fill="#fff"/>
+      <circle cx="42" cy="72" r="3.5" fill="#222"/><circle cx="43" cy="71" r="1.2" fill="#fff"/>
+      <circle cx="58" cy="72" r="3.5" fill="#222"/><circle cx="59" cy="71" r="1.2" fill="#fff"/>
     </g>
-    <ellipse cx="37" cy="78" rx="4" ry="2" fill="#ff9ebf" opacity="0.8"/>
-    <ellipse cx="63" cy="78" rx="4" ry="2" fill="#ff9ebf" opacity="0.8"/>
+    <ellipse cx="37" cy="78" rx="4" ry="2" fill="#ff9ebf" opacity="0.8"/><ellipse cx="63" cy="78" rx="4" ry="2" fill="#ff9ebf" opacity="0.8"/>
     <path d="M48 78 Q50 81 52 78" fill="none" stroke="#a07000" stroke-width="1.5" stroke-linecap="round"/>
   </g>
 
-  <!-- 萌系暗恶魔 (带立体阴影) -->
   <g id="icon-demon">
     <path d="M35 40 Q25 15 15 15 Q25 25 30 45 Z" fill="#ff5a6e" filter="drop-shadow(2px 2px 0 #6d0a18)"/>
     <path d="M65 40 Q75 15 85 15 Q75 25 70 45 Z" fill="#ff5a6e" filter="drop-shadow(-2px 2px 0 #6d0a18)"/>
-    <!-- 蝙蝠翅膀 -->
     <path d="M35 60 L10 45 L20 65 L5 60 L15 80 L35 75 Z" fill="url(#demonWingGrad)"/>
     <path d="M65 60 L90 45 L80 65 L95 60 L85 80 L65 75 Z" fill="url(#demonWingGrad)"/>
-    <!-- 身体 -->
     <path d="M30 60 Q50 50 70 60 L75 105 Q50 115 25 105 Z" fill="url(#demonBodyGrad)" stroke="#6d0a18" stroke-width="1.5"/>
     <ellipse cx="50" cy="65" rx="15" ry="8" fill="#ffffff" opacity="0.2" filter="blur(2px)"/>
-    <!-- 眼睛 -->
     <g style="animation: blink 3.5s infinite;">
-      <path d="M38 72 Q42 68 46 72" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M54 72 Q58 68 62 72" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M38 72 Q42 68 46 72" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><path d="M54 72 Q58 68 62 72" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>
     </g>
-    <ellipse cx="37" cy="78" rx="4" ry="2" fill="#ff9ebf" opacity="0.6"/>
-    <ellipse cx="63" cy="78" rx="4" ry="2" fill="#ff9ebf" opacity="0.6"/>
+    <ellipse cx="37" cy="78" rx="4" ry="2" fill="#ff9ebf" opacity="0.6"/><ellipse cx="63" cy="78" rx="4" ry="2" fill="#ff9ebf" opacity="0.6"/>
     <path d="M45 80 Q50 85 55 80" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>
     <path d="M48 82 L49 86 L50 82" fill="#fff" stroke="none"/>
   </g>
-
-  <!-- 幽灵 -->
   <g id="icon-ghost">
     <path d="M50 22 Q30 22 28 52 L28 94 Q32 88 36 94 Q42 88 46 94 Q50 90 54 94 Q58 88 64 94 Q68 90 72 94 L72 52 Q70 22 50 22 Z" fill="rgba(180,190,240,0.8)"/>
     <ellipse cx="42" cy="48" rx="3" ry="4.5" fill="rgba(30,30,50,0.8)"/><ellipse cx="58" cy="48" rx="3" ry="4.5" fill="rgba(30,30,50,0.8)"/>
@@ -468,6 +516,8 @@
 (function() {
   'use strict';
 
+  const screenEl = document.getElementById('gameScreen');
+  
   /* ================= 音效 ================= */
   let audioCtx = null;
   const initAudio = () => { if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); };
@@ -498,22 +548,35 @@
     }
   }
 
-  /* ================= 樱花飘落 ================= */
+  /* ================= 尺寸与坐标系 ================= */
+  let SW = 0, SH = 0, SDPR = Math.min(window.devicePixelRatio || 1, 2);
   const sakuraCanvas = document.getElementById('sakura-canvas'), sCtx = sakuraCanvas.getContext('2d');
-  let SW = window.innerWidth, SH = window.innerHeight, SDPR = Math.min(window.devicePixelRatio || 1, 2);
-  function resizeSakura() { SW = window.innerWidth; SH = window.innerHeight; sakuraCanvas.width = Math.floor(SW * SDPR); sakuraCanvas.height = Math.floor(SH * SDPR); sakuraCanvas.style.width = SW + 'px'; sakuraCanvas.style.height = SH + 'px'; sCtx.setTransform(SDPR, 0, 0, SDPR, 0, 0); }
-  resizeSakura();
+  const canvas = document.getElementById('fx'), ctx = canvas.getContext('2d');
+  
+  function resizeAll() {
+    SW = screenEl.clientWidth;
+    SH = screenEl.clientHeight;
+    [sakuraCanvas, canvas].forEach(c => {
+      c.width = Math.floor(SW * SDPR); c.height = Math.floor(SH * SDPR);
+      c.style.width = SW + 'px'; c.style.height = SH + 'px';
+      c.getContext('2d').setTransform(SDPR, 0, 0, SDPR, 0, 0);
+    });
+  }
+  // 确保在容器完全渲染后计算尺寸
+  setTimeout(resizeAll, 100);
+  window.addEventListener('resize', resizeAll);
 
+  /* ================= 樱花飘落 ================= */
   const petalSprites = [];
   const hues = ['#ffd6e0', '#ffc0d0', '#ffb0c5', '#ffa0ba', '#ffe4ec'];
   for (let i = 0; i < 5; i++) {
-    const size = 24 + i * 4; const c = document.createElement('canvas'); c.width = c.height = size * 2; const cc = c.getContext('2d');
+    const size = 12 + i * 2; const c = document.createElement('canvas'); c.width = c.height = size * 2; const cc = c.getContext('2d');
     cc.translate(size, size); cc.fillStyle = hues[i]; cc.beginPath(); cc.moveTo(0, -size*0.8); cc.bezierCurveTo(size*0.8, -size*0.5, size*0.6, size*0.6, size*0.1, size*0.8); cc.bezierCurveTo(0, size*0.5, 0, size*0.5, -size*0.1, size*0.8); cc.bezierCurveTo(-size*0.6, size*0.6, -size*0.8, -size*0.5, 0, -size*0.8); cc.fill(); petalSprites.push(c);
   }
 
   const petals = [];
-  function createPetal(init) { return { x: Math.random() * (SW + 100) - 50, y: init ? Math.random() * SH : -50, z: 0.2 + Math.random() * 0.8, sprite: petalSprites[Math.floor(Math.random() * petalSprites.length)], vx: (Math.random() - 0.5) * 1.5, vy: 1 + Math.random() * 1.5, rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.05, sway: Math.random() * Math.PI * 2, opacity: 0.5 + Math.random() * 0.5 }; }
-  for (let i = 0; i < 100; i++) petals.push(createPetal(true));
+  function createPetal(init) { return { x: Math.random() * (SW + 50) - 25, y: init ? Math.random() * SH : -30, z: 0.2 + Math.random() * 0.8, sprite: petalSprites[Math.floor(Math.random() * petalSprites.length)], vx: (Math.random() - 0.5) * 1, vy: 1 + Math.random() * 1, rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.05, sway: Math.random() * Math.PI * 2, opacity: 0.5 + Math.random() * 0.5 }; }
+  for (let i = 0; i < 50; i++) petals.push(createPetal(true));
 
   let pointer = { active: false, x: 0, y: 0, vx: 0, vy: 0 };
   window.addEventListener('touchstart', e => { if (e.touches.length > 0) { pointer.active = true; pointer.x = e.touches[0].clientX; pointer.y = e.touches[0].clientY; } }, {passive: true});
@@ -522,12 +585,26 @@
 
   let lastTime = performance.now();
   function sakuraLoop(now) {
+    if(!SW || !SH) { requestAnimationFrame(sakuraLoop); return; }
     const dt = Math.min((now - lastTime) / 16.67, 2); lastTime = now; sCtx.clearRect(0, 0, SW, SH);
     const globalWind = Math.sin(now / 2000) * 1.5;
+    const rect = screenEl.getBoundingClientRect();
+
     for (let i = 0; i < petals.length; i++) {
       let p = petals[i]; p.sway += 0.02 * dt; p.x += (p.vx + globalWind + Math.sin(p.sway) * 1.5) * dt; p.y += p.vy * dt; p.rot += p.rotSpeed * dt;
-      if (pointer.active) { const dx = p.x - pointer.x, dy = p.y - pointer.y; const dist = Math.sqrt(dx*dx + dy*dy); if (dist < 120) { const force = (120 - dist) / 120; p.x += (dx / dist) * force * 15 * dt + pointer.vx * 0.5 * force; p.y += (dy / dist) * force * 15 * dt + pointer.vy * 0.5 * force; } }
-      if (p.y > SH + 50 || p.x < -100 || p.x > SW + 100) { petals[i] = createPetal(false); continue; }
+      
+      if (pointer.active) { 
+        const px = pointer.x - rect.left, py = pointer.y - rect.top;
+        const dx = p.x - px, dy = p.y - py; 
+        const dist = Math.sqrt(dx*dx + dy*dy); 
+        if (dist < 50) { 
+          const force = (50 - dist) / 50; 
+          p.x += (dx / dist) * force * 8 * dt + pointer.vx * 0.2 * force; 
+          p.y += (dy / dist) * force * 8 * dt + pointer.vy * 0.2 * force; 
+        } 
+      }
+      
+      if (p.y > SH + 20 || p.x < -50 || p.x > SW + 50) { petals[i] = createPetal(false); continue; }
       sCtx.save(); sCtx.translate(p.x, p.y); sCtx.rotate(p.rot); sCtx.globalAlpha = p.opacity; const sz = p.sprite.width * p.z * 0.6; sCtx.drawImage(p.sprite, -sz/2, -sz/2, sz, sz); sCtx.restore();
     }
     requestAnimationFrame(sakuraLoop);
@@ -535,30 +612,29 @@
   requestAnimationFrame(sakuraLoop);
 
   /* ================= 撒花 ================= */
-  const canvas = document.getElementById('fx'), ctx = canvas.getContext('2d');
-  canvas.width = SW; canvas.height = SH;
   const confetti = [];
   const colors = ['#de0c78', '#f9499f', '#ffd45e', '#4dff9a', '#00ffff', '#fff'];
   function spawnConfetti(cx, cy) {
-    for(let i=0; i<100; i++) {
-      const a = Math.random() * Math.PI * 2; const sp = 4 + Math.random() * 12;
-      confetti.push({ x: cx, y: cy, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 4, w: 6+Math.random()*6, h: 8+Math.random()*10, rot: Math.random()*Math.PI, rotSpd: (Math.random()-0.5)*0.3, color: colors[Math.floor(Math.random()*colors.length)], life: 1 });
+    for(let i=0; i<60; i++) {
+      const a = Math.random() * Math.PI * 2; const sp = 3 + Math.random() * 8;
+      confetti.push({ x: cx, y: cy, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 3, w: 4+Math.random()*4, h: 6+Math.random()*6, rot: Math.random()*Math.PI, rotSpd: (Math.random()-0.5)*0.3, color: colors[Math.floor(Math.random()*colors.length)], life: 1 });
     }
   }
   function updateFX() {
+    if(!SW || !SH) { requestAnimationFrame(updateFX); return; }
     ctx.clearRect(0, 0, SW, SH);
     for (let i = confetti.length - 1; i >= 0; i--) {
-      let p = confetti[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.vx *= 0.98; p.vy *= 0.98; p.rot += p.rotSpd; p.life -= 0.015;
+      let p = confetti[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.vx *= 0.98; p.vy *= 0.98; p.rot += p.rotSpd; p.life -= 0.015;
       if (p.life <= 0) { confetti.splice(i, 1); continue; }
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = p.life; ctx.fillStyle = p.color; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
     }
     requestAnimationFrame(updateFX);
   }
-  updateFX();
+  requestAnimationFrame(updateFX);
 
   /* ================= 核心状态 ================= */
   const modeSwitch = document.getElementById('modeSwitch'), reverseToggle = document.getElementById('reverseToggle');
-  const overlay = document.getElementById('overlay'), layerCover = document.getElementById('layerCover'), tearZone = document.getElementById('tearZone'), tornFlap = document.getElementById('tornFlap');
+  const overlay = document.getElementById('overlay'), layerBody = document.getElementById('layerBody'), tearZone = document.getElementById('tearZone'), tearPiece = document.getElementById('tearPiece');
   const holoCard = document.getElementById('holoCard'), holoUse = document.getElementById('holoUse'), holoName = document.getElementById('holoName'), holoPips = document.getElementById('holoPips');
   const bgWrapper = document.getElementById('bg-wrapper'), flashEl = document.getElementById('flash'), msgEl = document.getElementById('msg');
 
@@ -568,19 +644,22 @@
     theme: Math.random() > 0.5 ? 'theme-pink' : 'theme-purple'
   }));
 
+  // 反向开关逻辑
+  reverseToggle.onclick = () => { 
+    if(!gameLocked) { 
+      reverseOn = !reverseOn; 
+      reverseToggle.classList.toggle('active', reverseOn); 
+    } 
+  };
+
   const cardsEl = document.getElementById('cards');
   cardsData.forEach((c, i) => {
     const el = document.createElement('div'); el.className = `card-mini ${c.theme}`; el.dataset.id = c.id;
     el.innerHTML = `
       <span class="mini-num">${c.id}</span>
       <div class="mini-star-wrap">
-        <svg viewBox="0 0 100 100">
-          <path d="M50 5 Q55 45 95 50 Q55 55 50 95 Q45 55 5 50 Q45 45 50 5 Z" fill="url(#starGradient)" stroke="#fff" stroke-width="2.5"/>
-        </svg>
-        <div class="eye-group">
-          <div class="eye"></div>
-          <div class="eye"></div>
-        </div>
+        <svg viewBox="0 0 100 100"><path d="M50 5 Q55 45 95 50 Q55 55 50 95 Q45 55 5 50 Q45 45 50 5 Z" fill="url(#starGradient)" stroke="#fff" stroke-width="2.5"/></svg>
+        <div class="eye-group"><div class="eye"></div><div class="eye"></div></div>
       </div>
       <svg class="mini-svg" viewBox="0 0 100 120"><use/></svg>
       <div class="mini-name"></div>
@@ -603,11 +682,9 @@
       } else {
         num.style.display = 'none'; starWrap.style.display = 'none'; svg.style.display = 'block'; name.style.display = 'block';
         el.classList.add('flipped', c.color || 'ghost');
-        
         let iconId = c.state === 'ghost' ? 'icon-ghost' : (c.type === 'angel' ? 'icon-angel' : 'icon-demon');
         svg.innerHTML = `<use href="#${iconId}" xlink:href="#${iconId}" />`;
-        
-        name.innerText = c.state==='ghost' ? '幽灵' : (c.type === 'angel' ? '炽天使' : '暗恶魔');
+        name.innerText = c.state==='ghost' ? '幽灵' : (c.type === 'angel' ? '天使' : '恶魔');
       }
       pips.forEach((p, i) => {
         p.className = 'mini-pip';
@@ -630,86 +707,88 @@
   window.addEventListener('touchend', () => { if(holoCard.classList.contains('show')) holoCard.style.transform = 'scale(1)'; });
   window.addEventListener('mouseleave', () => { if(holoCard.classList.contains('show')) holoCard.style.transform = 'scale(1)'; });
 
-  /* ================= 真实毛边撕纸拖拽 (可以撕一半) ================= */
-  let isDragging = false, startX = 0, startY = 0;
-  let currentDx = 0, currentDy = 0;
+  /* ================= 真实横向毛边撕纸 (核心修复) ================= */
+  let isDragging = false, startX = 0;
+  let currentDx = 0;
   let hasTornCompletely = false;
 
+  // 扩大热区，整个卡包都能拖拽
   tearZone.addEventListener('touchstart', startDrag); tearZone.addEventListener('mousedown', startDrag);
 
   function startDrag(e) {
     if (!overlay.classList.contains('active') || hasTornCompletely) return;
     initAudio(); isDragging = true;
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    startX = clientX; startY = clientY;
-    // 重置动画状态，允许继续拖动
-    tornFlap.style.transition = 'none';
+    startX = e.touches ? e.touches[0].clientX : e.clientX;
+    
+    tearPiece.style.transition = 'none';
+    overlay.classList.add('tearing');
     playSound('tear');
   }
 
-  function getJaggedPolygon(dx, dy) {
-    let points = [];
-    const steps = Math.floor(dx / 4); 
-    if(steps === 0) return `polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)`;
+  // 核心修复：完美对齐的毛边缺口生成算法
+  function getJaggedPath(dx) {
+    if(dx <= 5) return `polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)`;
     
-    points.push(`0% ${dy}px`);
+    const steps = Math.max(3, Math.floor(dx / 4)); 
+    
+    // 从左上角开始，向下产生毛刺
+    let jagged = [`0% 0%`, `0% 30px`];
     for (let i = 1; i <= steps; i++) {
       const px = (dx / steps) * i;
-      const randomJitter = (Math.random() - 0.5) * 12; 
-      const py = dy + randomJitter;
-      points.push(`${px}px ${Math.max(0, py)}px`); // 防止负值
+      const py = 30 + (Math.random() - 0.5) * 10; // 在30px深度上下波动
+      jagged.push(`${px}px ${Math.max(0, py)}px`);
     }
-    points.push(`100% ${dy}px`);
-    points.push(`100% 100%`);
-    points.push(`0% 100%`);
-    return `polygon(${points.join(', ')})`;
+    
+    // 连回右侧顶部，保证未撕开的区域 (dx 到 100%) 完全平整
+    const clipStr = `polygon(${jagged.join(', ')}, ${dx}px 30px, ${dx}px 0%, 100% 0%, 100% 100%, 0% 100%)`;
+    return clipStr;
   }
 
   function onDrag(e) {
     if(!isDragging) return;
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX, clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    let dx = clientX - startX, dy = clientY - startY;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     
-    // 允许向右下或右下拖动
-    if (dx > -20) {
-      // 更新当前位置
-      currentDx = Math.max(0, dx);
-      currentDy = Math.max(0, dy);
-      
-      // 限制最大只能拖到卡包宽度 300px
-      currentDx = Math.min(300, currentDx);
-      
-      // 封条跟随移动并卷曲
-      const rotate = currentDx * 0.15;
-      const translateY = currentDy * 0.5;
-      tornFlap.style.transform = `translate(${currentDx}px, ${translateY}px) rotateZ(${rotate}deg) skewX(${-currentDx*0.05}deg) skewY(${currentDx*0.02}deg) scaleY(${1 + currentDy*0.005})`;
-      tornFlap.style.borderRadius = `16px ${currentDx*0.5}px 0 0`;
+    let dx = clientX - startX;
+    if (dx < 0) dx = 0;
+    // 最多撕开卡包宽度的 90%
+    currentDx = Math.min(170, dx);
 
-      layerCover.style.clipPath = getJaggedPolygon(currentDx, currentDy);
+    layerBody.style.clipPath = getJaggedPath(currentDx);
 
-      // 如果撕开超过 80% (240px)，自动触发完全撕开
-      if (currentDx > 240) {
-        isDragging = false;
-        triggerCompleteTear();
-      }
+    if(currentDx > 5) {
+      tearPiece.style.opacity = '1';
+      tearPiece.style.width = `${currentDx}px`;
+      
+      // 撕裂处的 3D 卷曲感
+      const lift = Math.min(10, currentDx * 0.1); 
+      const curlX = Math.min(35, currentDx * 0.3); 
+      tearPiece.style.transform = `translate(-${currentDx*0.1}px, -${lift}px) rotateX(${-curlX}deg) rotateZ(${-currentDx*0.05}deg)`;
+      tearPiece.style.boxShadow = `2px ${lift}px 10px rgba(0,0,0,0.3)`;
     }
+
+    if (currentDx > 160) { isDragging = false; triggerCompleteTear(); }
   }
   window.addEventListener('touchmove', onDrag, {passive: true}); window.addEventListener('mousemove', onDrag);
 
   const onDragEnd = () => {
     if(!isDragging) return; isDragging = false;
+    overlay.classList.remove('tearing');
     
-    // 如果没撕完，就保持现状，不需要回弹（真实感）
-    if (currentDx < 240) {
-      // 只有一点点的时候，稍微回弹一点
-      if (currentDx < 50) {
-        tornFlap.style.transition = 'all 0.4s var(--ease-spring)';
-        tornFlap.style.transform = `translate(0,0) rotateZ(0) skewX(0) skewY(0)`;
-        tornFlap.style.borderRadius = `16px 0 0 0`;
-        layerCover.style.transition = 'clip-path 0.4s var(--ease-spring)';
-        layerCover.style.clipPath = `polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)`;
+    if (currentDx < 160) {
+      if (currentDx < 20) {
+        // 没怎么动，完全回弹
+        layerBody.style.transition = 'clip-path 0.4s var(--ease-spring)';
+        layerBody.style.clipPath = `polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)`;
+        
+        tearPiece.style.transition = 'all 0.4s var(--ease-spring)';
+        tearPiece.style.transform = `translate(0, 0) rotateX(0) rotateZ(0)`;
+        tearPiece.style.width = '100%';
         currentDx = 0;
+      } else {
+        // 撕了一半，保持破损，封条稍微平展
+        tearPiece.style.transition = 'all 0.3s ease-out';
+        tearPiece.style.transform = `translate(-${currentDx*0.1}px, -3px) rotateX(${-currentDx * 0.15}deg) rotateZ(0)`;
+        tearPiece.style.boxShadow = `2px 3px 8px rgba(0,0,0,0.2)`;
       }
     }
   };
@@ -717,17 +796,19 @@
 
   async function triggerCompleteTear() {
     hasTornCompletely = true;
-    tornFlap.style.transition = 'all 0.6s var(--ease-cinema)';
-    tornFlap.style.transform = `translate(350px, -150px) rotateZ(45deg) skewX(-30deg) skewY(20deg) scale(0.5)`;
-    tornFlap.style.opacity = '0';
     
-    layerCover.style.transition = 'clip-path 0.2s ease-in';
-    layerCover.style.clipPath = `polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)`;
+    // 彻底撕开时，撕下的纸皮飞走
+    tearPiece.style.transition = 'all 0.6s var(--ease-cinema)';
+    tearPiece.style.transform = `translate(-100px, -200px) rotateX(-80deg) rotateZ(-45deg) scale(0.5)`;
+    tearPiece.style.opacity = '0';
+    
+    layerBody.style.transition = 'clip-path 0.2s ease-in, opacity 0.2s';
+    layerBody.style.clipPath = `polygon(100% 0, 100% 0, 100% 100%, 100% 100%)`;
 
     await new Promise(r => setTimeout(r, 150));
     overlay.classList.add('torn');
     playSound('burst');
-    spawnConfetti(innerWidth/2, innerHeight/2);
+    spawnConfetti(SW/2, SH/2);
     await new Promise(r => setTimeout(r, 200));
     showCardInSlot();
   }
@@ -765,23 +846,22 @@
     overlay.classList.add('active');
     overlay.classList.remove('torn');
     
-    // 重置撕开状态
-    hasTornCompletely = false; currentDx = 0; currentDy = 0;
+    hasTornCompletely = false; currentDx = 0;
     
     const targetTheme = cardsData[id-1].theme;
     if (targetTheme === 'theme-purple') {
-      layerCover.classList.add('purple'); document.getElementById('packTextType').innerText = 'GRAPE'; tornFlap.classList.add('purple');
+      layerBody.classList.add('purple'); document.getElementById('packTextType').innerText = 'GRAPE'; tearPiece.classList.add('purple');
     } else {
-      layerCover.classList.remove('purple'); document.getElementById('packTextType').innerText = 'BUBBLEGUM'; tornFlap.classList.remove('purple');
+      layerBody.classList.remove('purple'); document.getElementById('packTextType').innerText = 'BUBBLEGUM'; tearPiece.classList.remove('purple');
     }
 
-    layerCover.style.transition = 'none';
-    layerCover.style.clipPath = `polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)`;
+    layerBody.style.transition = 'none';
+    layerBody.style.clipPath = `polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)`;
     
-    tornFlap.style.transition = 'none';
-    tornFlap.style.transform = `translateY(-100%)`; // 默认藏在上面
-    tornFlap.style.opacity = '1';
-    tornFlap.style.borderRadius = '16px 16px 0 0';
+    tearPiece.style.transition = 'none';
+    tearPiece.style.transform = `translate(0, 0) rotateX(0) rotateZ(0)`;
+    tearPiece.style.width = '100%';
+    tearPiece.style.opacity = '1';
     
     currentDrawQueue.forEach(c => { cardsData[c.id - 1] = { ...c, state: 'flipped' }; });
 
@@ -819,7 +899,7 @@
     }
 
     holoCard.style.transition = 'transform 0.6s var(--ease-spring), opacity 0.4s';
-    holoCard.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+    holoCard.style.transform = 'perspective(800px) rotateX(0) rotateY(0) scale(1)';
     holoCard.classList.add('show');
     rect = holoCard.getBoundingClientRect();
     playSound('reveal');
@@ -845,19 +925,22 @@
     bgWrapper.classList.remove('blurred');
     gameLocked = false;
     updateMiniUI();
-    msgEl.innerText = '点击 3、4、5 号卡牌开始';
+    msgEl.innerText = '点击 3、4、5 号';
   }
 
   holoCard.addEventListener('click', closeDraw);
 
   updateMiniUI();
-  document.getElementById('restart').onclick = () => {
+  
+  // 底部 START 按钮重置
+  document.getElementById('restartBtn').onclick = () => {
     if(gameLocked) return;
     cardsData.forEach(c => { 
       c.state = 'hidden'; c.color = null; c.type = null; c.energy = 0; 
       c.theme = Math.random() > 0.5 ? 'theme-pink' : 'theme-purple';
     });
-    updateMiniUI(); msgEl.innerText = '点击 3、4、5 号卡牌开始';
+    updateMiniUI(); 
+    msgEl.innerText = '点击 3、4、5 号';
   };
   
   modeSwitch.onclick = (e) => {
@@ -867,7 +950,6 @@
       modeSwitch.querySelectorAll('.mode-opt').forEach(b => b.classList.toggle('active', b.dataset.mode === currentMode));
     }
   };
-  reverseToggle.onclick = () => { if(!gameLocked) { reverseOn = !reverseOn; reverseToggle.classList.toggle('active', reverseOn); } };
 })();
 </script>
 </body>
