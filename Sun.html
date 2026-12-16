@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04070d">
+<title>流通排序 · 海上升明月</title>
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html, body{
+    width:100%; height:100%; overflow:hidden;
+    background:#04070d;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #scene{
+    display:block; width:100%; height:100%;
+    touch-action:none;
+  }
+
+  /* ---------- 古诗 ---------- */
+  .poem{
+    position:fixed;
+    left:0; right:0;
+    top:calc(env(safe-area-inset-top) + 8%);
+    text-align:center;
+    font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+    font-size:clamp(12.5px, 3.4vw, 16px);
+    line-height:1.95;
+    letter-spacing:.16em;
+    color:rgba(206,226,246,.66);
+    text-shadow:0 0 16px rgba(130,180,230,.45);
+    pointer-events:none;
+    user-select:none;
+    -webkit-user-select:none;
+    z-index:5;
+  }
+  .poem span{
+    display:block;
+    opacity:0;
+    transform:translateY(7px);
+    animation:poemIn .95s cubic-bezier(.2,.8,.3,1) forwards;
+  }
+  @keyframes poemIn{ to{ opacity:1; transform:translateY(0); } }
+
+  /* ---------- 底部小字 ---------- */
+  .caption{
+    position:fixed;
+    left:0; right:0;
+    bottom:calc(env(safe-area-inset-bottom) + 22px);
+    text-align:center;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    pointer-events:none;
+    user-select:none;
+    -webkit-user-select:none;
+    z-index:5;
+  }
+  .caption::before{
+    content:"";
+    display:block;
+    width:26px; height:1px;
+    margin:0 auto 11px;
+    background:rgba(178,205,232,.22);
+  }
+  .caption .c1{
+    display:block;
+    font-size:13px;
+    letter-spacing:.5em;
+    text-indent:.5em;
+    color:rgba(178,205,232,.42);
+    text-shadow:0 0 14px rgba(110,160,210,.32);
+  }
+  .caption .c2{
+    display:block;
+    margin-top:9px;
+    font-size:10px;
+    letter-spacing:.28em;
+    text-indent:.28em;
+    color:rgba(130,165,200,.28);
+  }
+
+  /* ============================================================
+   *  潮向弹窗 —— 优化版
+   * ============================================================ */
+  .sheet{
+    position:fixed; inset:0; z-index:20;
+    background:rgba(2,5,10,.55);
+    backdrop-filter:blur(8px) saturate(120%);
+    -webkit-backdrop-filter:blur(8px) saturate(120%);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .32s ease;
+  }
+  .sheet.open{ opacity:1; pointer-events:auto; }
+
+  .sheet-inner{
+    position:absolute;
+    left:14px; right:14px;
+    bottom:calc(env(safe-area-inset-bottom) + 16px);
+    padding:20px 16px 12px;
+    background:
+      linear-gradient(180deg, rgba(18,30,48,.94), rgba(8,14,24,.96));
+    border:1px solid rgba(120,170,215,.18);
+    border-radius:22px;
+    box-shadow:
+      0 24px 60px -20px rgba(0,0,0,.9),
+      0 0 0 1px rgba(255,255,255,.02) inset,
+      0 1px 0 rgba(255,255,255,.06) inset;
+    transform:translateY(26px) scale(.98);
+    opacity:0;
+    transition:
+      transform .42s cubic-bezier(.2,.9,.3,1),
+      opacity .32s ease;
+  }
+  .sheet.open .sheet-inner{
+    transform:translateY(0) scale(1);
+    opacity:1;
+  }
+
+  /* 顶部小把手 */
+  .sheet-inner::before{
+    content:"";
+    position:absolute;
+    left:50%; top:9px;
+    width:34px; height:3px;
+    margin-left:-17px;
+    border-radius:2px;
+    background:rgba(140,180,220,.22);
+  }
+
+  .sheet-title{
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:11px;
+    letter-spacing:.34em;
+    text-indent:.34em;
+    text-align:center;
+    color:rgba(140,170,200,.55);
+    margin:4px 0 16px;
+  }
+
+  .opt{
+    position:relative;
+    width:100%;
+    display:flex; align-items:center; gap:13px;
+    padding:16px 15px;
+    margin-bottom:10px;
+    border-radius:16px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.025));
+    border:1px solid rgba(255,255,255,.08);
+    color:#cfe0f2;
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;
+    text-align:left;
+    cursor:pointer;
+    transition:
+      background .22s ease,
+      border-color .22s ease,
+      transform .18s ease,
+      box-shadow .28s ease;
+    overflow:hidden;
+  }
+  .opt::after{
+    content:"";
+    position:absolute; inset:0;
+    background:radial-gradient(circle at 50% 50%, rgba(110,190,255,.22), transparent 70%);
+    opacity:0;
+    transition:opacity .35s ease;
+    pointer-events:none;
+  }
+  .opt:active{
+    transform:scale(.985);
+    background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+  }
+  .opt.active{
+    border-color:rgba(110,190,255,.5);
+    background:
+      linear-gradient(180deg, rgba(70,140,200,.22), rgba(40,90,140,.12));
+    box-shadow:
+      0 0 0 1px rgba(110,190,255,.18),
+      0 10px 26px -14px rgba(80,160,230,.6);
+  }
+  .opt.active::after{ opacity:1; }
+
+  .opt .glyph{
+    flex:0 0 auto;
+    width:46px;
+    height:34px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:9px;
+    background:rgba(95,184,240,.10);
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:-1px;
+    color:#5fb8f0;
+    transition:background .25s, color .25s;
+  }
+  .opt.active .glyph{
+    background:rgba(95,184,240,.20);
+    color:#9fd4ff;
+  }
+
+  .opt .label{
+    flex:1; min-width:0;
+    line-height:1.5;
+  }
+  .opt .label em{
+    display:block;
+    font-style:normal;
+    font-size:11.5px;
+    color:rgba(140,170,200,.68);
+    margin-top:3px;
+    letter-spacing:.04em;
+  }
+
+  /* 选中勾 */
+  .opt .check{
+    flex:0 0 auto;
+    width:18px; height:18px;
+    border-radius:50%;
+    border:1.5px solid rgba(120,160,200,.35);
+    position:relative;
+    transition:border-color .25s, background .25s;
+  }
+  .opt .check::after{
+    content:"";
+    position:absolute;
+    left:50%; top:48%;
+    width:8px; height:4px;
+    border-left:1.8px solid #fff;
+    border-bottom:1.8px solid #fff;
+    transform:translate(-50%,-55%) rotate(-45deg) scale(.4);
+    opacity:0;
+    transition:opacity .25s, transform .25s cubic-bezier(.2,1.4,.4,1);
+  }
+  .opt.active .check{
+    border-color:rgba(120,200,255,.9);
+    background:rgba(95,184,240,.25);
+  }
+  .opt.active .check::after{
+    opacity:1;
+    transform:translate(-50%,-55%) rotate(-45deg) scale(1);
+  }
+
+  /* 关闭按钮 */
+  .sheet-close{
+    width:100%;
+    margin-top:2px;
+    padding:12px;
+    border:0;
+    background:transparent;
+    color:rgba(140,170,200,.55);
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:12px;
+    letter-spacing:.24em;
+    text-indent:.24em;
+    cursor:pointer;
+    border-radius:12px;
+    transition:color .22s, background .22s;
+  }
+  .sheet-close:active{
+    background:rgba(255,255,255,.05);
+    color:rgba(180,205,235,.85);
+  }
+
+  /* 船附近的光点提示 */
+  .hint-dot{
+    position:fixed;
+    width:8px; height:8px;
+    margin:-4px 0 0 -4px;
+    border-radius:50%;
+    background:rgba(255,214,140,.9);
+    box-shadow:
+      0 0 0 0 rgba(255,214,140,.6),
+      0 0 14px rgba(255,190,90,.85);
+    pointer-events:none;
+    z-index:6;
+    animation:hintPulse 2.2s ease-in-out infinite;
+    transition:opacity .4s;
+  }
+  .hint-dot.hide{ opacity:0; }
+  @keyframes hintPulse{
+    0%,100%{ box-shadow:0 0 0 0 rgba(255,214,140,.55), 0 0 14px rgba(255,190,90,.85); }
+    50%    { box-shadow:0 0 0 10px rgba(255,214,140,0), 0 0 20px rgba(255,190,90,1); }
+  }
+
+  @media (max-height:520px){
+    .poem{ line-height:1.7; font-size:12px; top:calc(env(safe-area-inset-top) + 4%); }
+    .opt{ padding:12px 14px; }
+    .opt .glyph{ height:30px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .poem span{ animation:none; opacity:1; transform:none; }
+    .sheet, .sheet-inner{ transition-duration:.01ms; }
+    .hint-dot{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+
+<div class="poem" id="poem"></div>
+
+<div class="caption">
+  <span class="c1">流通排序</span>
+  <span class="c2">轻触孤舟 · 换个潮向</span>
+</div>
+
+<div class="hint-dot" id="hintDot"></div>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-inner">
+    <div class="sheet-title">潮 向</div>
+    <button class="opt" data-flow="1">
+      <span class="glyph">///</span>
+      <span class="label">❶ 海水（/ 动态）<em>逆流向上</em></span>
+      <span class="check"></span>
+    </button>
+    <button class="opt" data-flow="-1">
+      <span class="glyph">\\\</span>
+      <span class="label">❷ 海水（\ 动态）<em>顺势而下</em></span>
+      <span class="check"></span>
+    </button>
+    <button class="sheet-close" id="sheetClose">关 闭</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var canvas  = document.getElementById('scene');
+  var ctx     = canvas.getContext('2d');
+  var poemEl  = document.getElementById('poem');
+  var sheetEl = document.getElementById('sheet');
+  var hintEl  = document.getElementById('hintDot');
+
+  var W = 0, H = 0, DPR = 1;
+  var horizon = 0, seaH = 0, step = 8;
+  var stars = [];
+  var rafId = null, resizeTimer = null;
+
+  var time = 0;
+  var lastT = 0;
+  var phase = 0;
+  var flow = -1;
+  var targetFlow = -1;
+
+  var moon = { x: 0, y: 0, r: 0 };
+  var moonT = 0;
+  var moonRise = 0;
+
+  var bs = { x: 0, y: 0, scale: 1 };
+  var hintHidden = false;
+
+  var FAR_C  = [24, 50, 78];
+  var NEAR_C = [3, 8, 16];
+
+  /* ---------- 两首古诗 ---------- */
+  var POEM_UP = [
+    '上望沧溟水接天',
+    '净洗尘心一叶船',
+    '昨夜星沉风未眠',
+    '大海无边月自悬',
+    '鱼龙深处听潮澜',
+    '今朝孤影向长川',
+    '雄襟凭海势遥增',
+    '御览沧溟色自苍',
+    '横驭洪波千嶂绿',
+  ];
+  var POEM_DOWN = [
+    '潮生潮落海之上',
+    '一叶孤舟心自净',
+    '梦里星河犹是昨',
+    '风声入耳浪声小',
+    '云暗天低欲作雨',
+    '长风不改到如今',
+    '赠辞遥寄海云边',
+    '苍涛卷日吞遥汉',
+    '红浪凌空照九天',
+  ];
+
+  /* ---------- 波浪 ---------- */
+  function wave(x, depth){
+    var amp = 1.5 + Math.pow(depth, 1.8) * 22;
+    var f1  = 0.027 - depth * 0.021;
+    var sp  = 0.45 + depth * 1.5;
+    var base = x * f1 + phase * sp;
+
+    var y = Math.sin(base) * amp * 0.75;
+    y += Math.sin(base * 2.17 + 1.3) * amp * 0.30;
+    y += Math.sin(base * 3.83 + 2.9) * amp * 0.14;
+    y += Math.sin(base * 5.61 + 0.8) * amp * 0.06;
+    y += Math.sin(depth * 8.0 + phase * 2.0) * amp * 0.55;
+
+    return y;
+  }
+
+  function mixColor(a, b, t){
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * t),
+      Math.round(a[1] + (b[1] - a[1]) * t),
+      Math.round(a[2] + (b[2] - a[2]) * t)
+    ];
+  }
+
+  /* ---------- 尺寸 ---------- */
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+
+    canvas.width  = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    horizon = H * 0.44;
+    seaH    = H - horizon;
+    step    = Math.max(5, Math.round(W / 130));
+
+    stars = [];
+    var count = Math.min(160, Math.round(W * H / 3800));
+    for (var i = 0; i < count; i++){
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * horizon * 0.94,
+        r: Math.random() * 1.0 + 0.3,
+        a: Math.random() * 0.45 + 0.12,
+        p: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  /* ---------- 天空 ---------- */
+  function drawSky(){
+    var g = ctx.createLinearGradient(0, 0, 0, horizon);
+    g.addColorStop(0,    '#04070d');
+    g.addColorStop(0.42, '#091320');
+    g.addColorStop(0.76, '#132232');
+    g.addColorStop(1,    '#223a52');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, horizon + 1);
+  }
+
+  /* ---------- 星星 ---------- */
+  function drawStars(){
+    for (var i = 0; i < stars.length; i++){
+      var s = stars[i];
+      var tw = 0.6 + 0.4 * Math.sin(time * 0.7 + s.p);
+      ctx.globalAlpha = s.a * tw * 0.85;
+      ctx.fillStyle = '#cfe2f5';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------- 月亮 ---------- */
+  function drawMoon(){
+    if (moonRise <= 0.001) return;
+
+    var mx = W * 0.70;
+    var my = horizon - moonRise * H * 0.27;
+    var r  = Math.min(W, H) * 0.052;
+
+    moon.x = mx;
+    moon.y = my;
+    moon.r = r;
+
+    var warmth = 1 - moonRise;
+    var cr = Math.round(255 - warmth * 42);
+    var cg = Math.round(240 - warmth * 66);
+    var cb = Math.round(206 - warmth * 96);
+
+    var breath = 0.86 + 0.14 * Math.sin(time * 0.85);
+    var glowR = r * (5.4 + warmth * 2.2) * breath;
+
+    var g = ctx.createRadialGradient(mx, my, r * 0.35, mx, my, glowR);
+    g.addColorStop(0,    'rgba(' + cr + ',' + cg + ',' + cb + ',0.55)');
+    g.addColorStop(0.16, 'rgba(' + cr + ',' + cg + ',' + cb + ',0.24)');
+    g.addColorStop(0.42, 'rgba(150,185,225,0.08)');
+    g.addColorStop(1,    'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(mx, my, glowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 月盘
+    var mg = ctx.createRadialGradient(mx - r * 0.32, my - r * 0.32, r * 0.08, mx, my, r);
+    mg.addColorStop(0,    'rgba(255,253,244,1)');
+    mg.addColorStop(0.55, 'rgba(' + cr + ',' + cg + ',' + cb + ',1)');
+    mg.addColorStop(1,    'rgba(' + (cr - 42) + ',' + (cg - 48) + ',' + (cb - 44) + ',1)');
+    ctx.fillStyle = mg;
+    ctx.beginPath();
+    ctx.arc(mx, my, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 月面淡斑
+    ctx.save();
+    ctx.globalAlpha = 0.10;
+    ctx.fillStyle = '#8a7a66';
+    ctx.beginPath();
+    ctx.arc(mx - r * 0.30, my - r * 0.18, r * 0.26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(mx + r * 0.22, my + r * 0.28, r * 0.20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(mx + r * 0.34, my - r * 0.30, r * 0.14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---------- 海面 ---------- */
+  function drawSea(){
+    var LAYERS = 16;
+    for (var i = 0; i < LAYERS; i++){
+      var d     = (i + 0.5) / LAYERS;
+      var baseY = horizon + (seaH + 40) * Math.pow(d, 1.85);
+      var c     = mixColor(FAR_C, NEAR_C, Math.pow(d, 0.75));
+      var col   = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+
+      ctx.beginPath();
+      ctx.moveTo(-12, H + 12);
+      for (var x = -12; x <= W + 12; x += step){
+        ctx.lineTo(x, baseY + wave(x, d));
+      }
+      ctx.lineTo(W + 12, H + 12);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+
+      if (d > 0.22){
+        ctx.beginPath();
+        var first = true;
+        for (var x2 = -12; x2 <= W + 12; x2 += step){
+          var y2 = baseY + wave(x2, d);
+          if (first){ ctx.moveTo(x2, y2); first = false; }
+          else ctx.lineTo(x2, y2);
+        }
+        ctx.strokeStyle = 'rgba(120,170,215,' + (0.04 + d * 0.09).toFixed(3) + ')';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+  }
+
+  /* ---------- 月亮折射光柱 ---------- */
+  function drawMoonReflection(){
+    if (moonRise <= 0.02) return;
+
+    var moonX = moon.x;
+    var LAYERS = 16;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (var i = 0; i < LAYERS; i++){
+      var d     = (i + 0.5) / LAYERS;
+      var baseY = horizon + (seaH + 40) * Math.pow(d, 1.85);
+
+      var spread = (0.018 + d * 0.15) * W;
+      var cx = moonX + Math.sin(phase * 0.85 + d * 6.5) * W * 0.007;
+      var layerGain = (0.10 + d * 0.52) * moonRise;
+
+      var n = Math.max(6, Math.min(15, Math.round(spread / 6)));
+      var stepX = (spread * 2) / n;
+
+      for (var k = 0; k <= n; k++){
+        var x = cx - spread + k * stepX;
+        var distT = Math.abs(x - cx) / spread;
+        var wy = baseY + wave(x, d);
+
+        var f1 = Math.sin(phase * 2.3 + x * 0.052 + d * 13.0);
+        var f2 = Math.sin(phase * 5.0 - x * 0.11  + d * 7.0);
+        var flick = (0.5 + 0.5 * f1) * (0.72 + 0.28 * f2);
+
+        var core = Math.pow(1 - distT, 2.1);
+        var alpha = core * Math.max(0, flick) * layerGain;
+        if (alpha < 0.012) continue;
+
+        var rw = stepX * 1.45;
+        var rh = 1.0 + d * 1.9;
+        ctx.fillStyle = 'rgba(196, 220, 252, ' + alpha.toFixed(3) + ')';
+        ctx.fillRect(x - rw * 0.5, wy - rh * 0.5, rw, rh);
+      }
+    }
+
+    var coreW = (0.012 + 0.045) * W;
+    for (var j = 0; j < 10; j++){
+      var dd = (j + 0.5) / 10;
+      var yBase = horizon + (seaH + 40) * Math.pow(dd, 1.85);
+      var wy2 = yBase + wave(moonX, dd);
+      var a2 = (0.06 + dd * 0.20) * moonRise *
+               (0.65 + 0.35 * Math.sin(phase * 3.1 + dd * 9));
+      if (a2 < 0.01) continue;
+      ctx.fillStyle = 'rgba(220, 235, 255, ' + a2.toFixed(3) + ')';
+      ctx.fillRect(moonX - coreW * 0.5, wy2 - 1.2, coreW, 2.2);
+    }
+
+    ctx.restore();
+  }
+
+  /* ---------- 地平线光晕 ---------- */
+  function drawHorizonGlow(){
+    var g = ctx.createLinearGradient(0, horizon - 3, 0, horizon + 16);
+    g.addColorStop(0,    'rgba(140,185,225,0)');
+    g.addColorStop(0.35, 'rgba(140,185,225,0.20)');
+    g.addColorStop(1,    'rgba(140,185,225,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, horizon - 3, W, 19);
+
+    var r = Math.max(W, H) * 0.55;
+    var rg = ctx.createRadialGradient(W * 0.5, horizon, 0, W * 0.5, horizon, r);
+    rg.addColorStop(0,    'rgba(120,170,215,0.13)');
+    rg.addColorStop(0.45, 'rgba(90,140,185,0.05)');
+    rg.addColorStop(1,    'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, horizon + 70);
+  }
+
+  /* ---------- 孤舟 ---------- */
+  function drawBoat(){
+    var d = 0.46;
+    var drift = Math.sin(time * 0.22) * W * 0.022;
+    var bx = W * 0.36 + drift;
+    var baseY = horizon + (seaH + 40) * Math.pow(d, 1.85);
+    var by = baseY + wave(bx, d);
+
+    var dx = 16;
+    var slope = (wave(bx + dx, d) - wave(bx - dx, d)) / (2 * dx);
+    var ang = Math.atan(slope) * 1.25;
+
+    var sizeF = Math.max(0.75, Math.min(1.5, W / 520));
+    var scale = (0.62 + d * 0.85) * sizeF;
+
+    bs.x = bx;
+    bs.y = by;
+    bs.scale = scale;
+
+    /* 倒影 */
+    ctx.save();
+    ctx.translate(bx, by + 2);
+    ctx.rotate(ang);
+    ctx.scale(scale, scale * 0.55);
+    ctx.beginPath();
+    ctx.moveTo(-32, -1);
+    ctx.lineTo(32, -1);
+    ctx.quadraticCurveTo(25, 12, 0, 13);
+    ctx.quadraticCurveTo(-25, 12, -32, -1);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(5, 12, 22, 0.42)';
+    ctx.fill();
+    ctx.restore();
+
+    /* 船体 */
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(ang);
+    ctx.scale(scale, scale);
+
+    var hull = ctx.createLinearGradient(0, -3, 0, 13);
+    hull.addColorStop(0, '#1b3045');
+    hull.addColorStop(1, '#070e17');
+    ctx.beginPath();
+    ctx.moveTo(-32, -1);
+    ctx.lineTo(32, -1);
+    ctx.quadraticCurveTo(25, 12, 0, 13);
+    ctx.quadraticCurveTo(-25, 12, -32, -1);
+    ctx.closePath();
+    ctx.fillStyle = hull;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(30, -1);
+    ctx.quadraticCurveTo(24, 10, 0, 12);
+    ctx.strokeStyle = 'rgba(180,210,245,0.22)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 34, 3.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(130,180,220,0.10)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(0, -2);
+    ctx.lineTo(0, -50);
+    ctx.strokeStyle = '#16283a';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    var sail = ctx.createLinearGradient(3, -50, 26, -8);
+    sail.addColorStop(0, 'rgba(74, 106, 140, 0.92)');
+    sail.addColorStop(1, 'rgba(24, 40, 58, 0.92)');
+    ctx.beginPath();
+    ctx.moveTo(2, -48);
+    ctx.quadraticCurveTo(24, -31, 26, -10);
+    ctx.lineTo(2, -7);
+    ctx.closePath();
+    ctx.fillStyle = sail;
+    ctx.fill();
+
+    var breath = 0.82 + 0.18 * Math.sin(time * 1.6);
+    var glow = ctx.createRadialGradient(0, -50, 0, 0, -50, 28 * breath);
+    glow.addColorStop(0,    'rgba(255, 214, 140, 0.95)');
+    glow.addColorStop(0.16, 'rgba(255, 178, 98, 0.40)');
+    glow.addColorStop(0.48, 'rgba(255, 152, 72, 0.10)');
+    glow.addColorStop(1,    'rgba(255, 140, 60, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, -50, 28 * breath, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(0, -50, 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffedc8';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* ---------- 暗角 ---------- */
+  function drawVignette(){
+    var r = Math.max(W, H) * 0.8;
+    var g = ctx.createRadialGradient(
+      W / 2, H * 0.48, Math.min(W, H) * 0.26,
+      W / 2, H * 0.48, r
+    );
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.62)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  /* ---------- 船附近的光点（随船位置更新） ---------- */
+  function updateHintDot(){
+    if (hintHidden) return;
+    // 光点放在桅灯上方一点
+    hintEl.style.left = bs.x + 'px';
+    hintEl.style.top  = (bs.y - 56 * bs.scale) + 'px';
+  }
+
+  /* ---------- 主循环 ---------- */
+  function loop(now){
+    if (!lastT) lastT = now;
+    var dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    time += dt;
+    flow += (targetFlow - flow) * Math.min(1, dt * 2.2);
+    phase += dt * flow;
+
+    moonT += dt;
+    var mt = Math.min(1, moonT / 20);
+    moonRise = 1 - Math.pow(1 - mt, 3);
+
+    drawSky();
+    drawStars();
+    drawMoon();
+    drawSea();
+    drawMoonReflection();
+    drawHorizonGlow();
+    drawBoat();
+    drawVignette();
+
+    updateHintDot();
+
+    rafId = requestAnimationFrame(loop);
+  }
+
+  /* ---------- 点击孤舟 ---------- */
+  function nearBoat(px, py){
+    var s = bs.scale;
+    // 判定区略放大，方便手指点到
+    var dx = px - bs.x;
+    var dy = py - bs.y;
+    if (dx > -56 * s && dx < 56 * s && dy > -82 * s && dy < 36 * s) return true;
+    return false;
+  }
+
+  canvas.addEventListener('pointerdown', function(e){
+    var r = canvas.getBoundingClientRect();
+    var px = e.clientX - r.left;
+    var py = e.clientY - r.top;
+    if (nearBoat(px, py)) openSheet();
+  });
+
+  /* ---------- 面板 ---------- */
+  function openSheet(){
+    var opts = sheetEl.querySelectorAll('.opt');
+    for (var i = 0; i < opts.length; i++){
+      opts[i].classList.toggle('active',
+        Number(opts[i].dataset.flow) === targetFlow);
+    }
+    sheetEl.classList.add('open');
+  }
+  function closeSheet(){
+    sheetEl.classList.remove('open');
+  }
+
+  // 点遮罩关闭
+  sheetEl.addEventListener('click', function(e){
+    if (e.target === sheetEl) closeSheet();
+  });
+
+  // 点关闭按钮
+  document.getElementById('sheetClose').addEventListener('click', closeSheet);
+
+  // 点选项
+  var opts = sheetEl.querySelectorAll('.opt');
+  for (var i = 0; i < opts.length; i++){
+    opts[i].addEventListener('click', function(){
+      var f = Number(this.dataset.flow);
+      targetFlow = f;
+
+      // 选项的按压反馈
+      var self = this;
+      self.style.transform = 'scale(.97)';
+      setTimeout(function(){ self.style.transform = ''; }, 140);
+
+      // 选中后延迟关闭，让用户看到选中态
+      setTimeout(function(){
+        closeSheet();
+        showPoem(f === 1 ? POEM_UP : POEM_DOWN);
+        if (!hintHidden){
+          hintHidden = true;
+          hintEl.classList.add('hide');
+        }
+      }, 180);
+    });
+  }
+
+  // 手机键盘/无障碍：ESC 关闭
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && sheetEl.classList.contains('open')) closeSheet();
+  });
+
+  /* ---------- 诗句逐行淡入 ---------- */
+  function showPoem(lines){
+    poemEl.innerHTML = '';
+    for (var i = 0; i < lines.length; i++){
+      var s = document.createElement('span');
+      s.textContent = lines[i];
+      s.style.animationDelay = (i * 0.13) + 's';
+      poemEl.appendChild(s);
+    }
+  }
+
+  /* ---------- 启动 / 事件 ---------- */
+  function start(){
+    resize();
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 160);
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden){
+      if (rafId){ cancelAnimationFrame(rafId); rafId = null; }
+    } else {
+      lastT = 0;
+      if (!rafId) rafId = requestAnimationFrame(loop);
+    }
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>
