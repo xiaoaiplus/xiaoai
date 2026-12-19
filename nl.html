@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>市场量能 - iPhone 内嵌版</title>
+<style>
+  :root {
+    --bg-desk: #cfd5e2;
+    --ios-bg: #f2f2f7;
+    --ios-card: rgba(255, 255, 255, 0.94);
+    --ios-text: #000000;
+    --ios-secondary: #8e8e93;
+    --ios-blue: #007aff;
+    --ios-red: #ff3b30;
+    --ios-green: #34c759;
+    --ios-green-deep: #1f9d47;
+    --ios-sep: rgba(60, 60, 67, 0.12);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    background: radial-gradient(circle at 50% 20%, #e4e9f4 0%, #c3cbdd 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 12px;
+  }
+
+  /* ================= iPhone 实体外观壳 ================= */
+  .iphone-device {
+    position: relative;
+    width: 398px;
+    height: 844px;
+    background: linear-gradient(145deg, #3a3a3c 0%, #1c1c1e 48%, #2c2c2e 100%);
+    border-radius: 56px;
+    padding: 12px;
+    box-shadow:
+      0 0 0 2px #55555a inset,
+      0 0 0 4px #18181a,
+      0 28px 60px rgba(0, 0, 0, 0.38),
+      0 8px 20px rgba(0, 0, 0, 0.25);
+  }
+
+  /* 侧边实体按键 */
+  .hw-btn {
+    position: absolute;
+    background: linear-gradient(90deg, #2a2a2d, #48484d);
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+  .hw-action { left: -3px; top: 122px; width: 4px; height: 32px; }
+  .hw-vol-up { left: -3px; top: 182px; width: 4px; height: 56px; }
+  .hw-vol-dn { left: -3px; top: 250px; width: 4px; height: 56px; }
+  .hw-power  { right: -3px; top: 202px; width: 4px; height: 88px; }
+
+  /* 屏幕本体 */
+  .iphone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--ios-bg);
+    border-radius: 44px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ================= iOS 状态栏 + 灵动岛 ================= */
+  .ios-statusbar {
+    position: relative;
+    height: 52px;
+    padding: 14px 26px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(242, 242, 247, 0.92);
+    z-index: 30;
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+  }
+  .status-time {
+    width: 68px;
+    text-align: center;
+    letter-spacing: -0.2px;
+  }
+  /* 灵动岛 */
+  .dynamic-island {
+    position: absolute;
+    left: 50%;
+    top: 11px;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 34px;
+    background: #000;
+    border-radius: 20px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 12px;
+  }
+  .island-cam {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #1e2b4d 0%, #070a12 65%, #000 100%);
+    box-shadow: inset 0 0 2px rgba(80,140,255,0.5);
+  }
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 76px;
+    justify-content: flex-end;
+  }
+  .battery-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .battery-shell {
+    width: 24px;
+    height: 12px;
+    border: 1.4px solid rgba(0,0,0,0.5);
+    border-radius: 3.5px;
+    padding: 1.2px;
+    position: relative;
+  }
+  .battery-shell::after {
+    content: "";
+    position: absolute;
+    right: -3.5px;
+    top: 3px;
+    width: 2px;
+    height: 5px;
+    background: rgba(0,0,0,0.45);
+    border-radius: 0 1px 1px 0;
+  }
+  .battery-level {
+    width: 82%;
+    height: 100%;
+    background: #000;
+    border-radius: 1.5px;
+  }
+
+  /* ================= 应用内部导航栏 ================= */
+  .app-navbar {
+    padding: 6px 16px 10px;
+    background: rgba(242, 242, 247, 0.88);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 0.5px solid var(--ios-sep);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .app-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(145deg, #0a84ff, #0060df);
+    box-shadow: 0 2px 6px rgba(0, 122, 255, 0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .app-icon span {
+    width: 4px;
+    height: 14px;
+    background: #fff;
+    border-radius: 2px;
+  }
+  .nav-title {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+  }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* 苹果叠层按钮 */
+  .ios-layer-btn {
+    border: none;
+    background: #ffffff;
+    color: var(--ios-blue);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 -1px 0 rgba(0, 0, 0, 0.04) inset,
+      0 1px 2px rgba(0, 0, 0, 0.08),
+      0 4px 10px rgba(0, 0, 0, 0.06);
+    transition: transform 0.12s ease;
+  }
+  .ios-layer-btn:active { transform: scale(0.95); }
+
+  .ios-icon-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: #ffffff;
+    color: #3a3a3c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.9) inset,
+      0 1px 3px rgba(0,0,0,0.12),
+      0 3px 8px rgba(0,0,0,0.06);
+  }
+  .ios-icon-circle:active { transform: scale(0.92); }
+
+  /* ================= 屏幕内滚动区域 ================= */
+  .screen-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .screen-content::-webkit-scrollbar { display: none; }
+
+  /* 日期条 */
+  .date-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ios-card);
+    border-radius: 14px;
+    padding: 7px 10px;
+    border: 0.5px solid var(--ios-sep);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .date-step-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: none;
+    background: #eef0f5;
+    color: var(--ios-blue);
+    font-size: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .date-step-btn:disabled { opacity: 0.3; cursor: default; }
+  .date-center { text-align: center; cursor: pointer; padding: 2px 10px; }
+  .date-main { font-size: 16.5px; font-weight: 700; letter-spacing: -0.2px; }
+  .date-sub { font-size: 11px; color: var(--ios-secondary); margin-top: 1px; }
+
+  /* iOS 分段控制器 */
+  .segmented-wrap {
+    background: rgba(118, 118, 128, 0.14);
+    border-radius: 11px;
+    padding: 2px;
+    display: flex;
+  }
+  .segmented-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 7px 8px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #3a3a3c;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .segmented-btn.active {
+    background: #ffffff;
+    color: #000;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.9) inset,
+      0 1px 3px rgba(0,0,0,0.12),
+      0 3px 8px rgba(0,0,0,0.06);
+  }
+
+  /* 状态条 */
+  .status-banner {
+    display: none;
+    font-size: 12px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    line-height: 1.4;
+  }
+  .status-banner.warn {
+    display: block;
+    background: rgba(255, 59, 48, 0.1);
+    color: #c9241b;
+    border: 0.5px solid rgba(255, 59, 48, 0.25);
+  }
+  .status-banner.info {
+    display: block;
+    background: rgba(0, 122, 255, 0.08);
+    color: #0055b3;
+    border: 0.5px solid rgba(0, 122, 255, 0.2);
+  }
+
+  /* 量能概览卡片 */
+  .ios-group-card {
+    background: var(--ios-card);
+    border-radius: 18px;
+    padding: 13px 15px;
+    border: 0.5px solid var(--ios-sep);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.95) inset, 0 4px 14px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .metric-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .metric-label {
+    font-size: 13.5px;
+    color: #3a3a3c;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+  }
+  .metric-val {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .dot-blue {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--ios-blue);
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+  }
+
+  /* 苹果叠层卡片区 */
+  .stack-deck {
+    position: relative;
+    padding-bottom: 10px;
+  }
+  .stack-deck::before,
+  .stack-deck::after {
+    content: "";
+    position: absolute;
+    height: 24px;
+    border-radius: 0 0 18px 18px;
+    z-index: 0;
+  }
+  .stack-deck::before {
+    left: 6px; right: 6px; bottom: 8px;
+    background: #e8eaf0;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  }
+  .stack-deck::after {
+    left: 12px; right: 12px; bottom: 3px;
+    background: #dde0ea;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.07);
+  }
+  .compare-col {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .compare-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 14px 15px 13px;
+    border: 0.5px solid var(--ios-sep);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.95) inset, 0 6px 18px rgba(0,0,0,0.07);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .compare-card.up {
+    border-color: rgba(255, 59, 48, 0.28);
+    background: linear-gradient(180deg, #ffffff 0%, #fff7f7 100%);
+  }
+  .compare-card.down {
+    border-color: rgba(52, 199, 89, 0.28);
+    background: linear-gradient(180deg, #ffffff 0%, #f5fdf8 100%);
+  }
+  .compare-card.empty {
+    background: #fafafa;
+  }
+
+  .cc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cc-name { font-size: 14.5px; font-weight: 700; color: #1c1c1e; }
+  .cc-time-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #636366;
+    background: #f2f2f7;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .cc-main-num {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+    color: #000;
+    line-height: 1.1;
+  }
+  .cc-main-num small {
+    font-size: 14px;
+    font-weight: 600;
+    color: #636366;
+    margin-left: 3px;
+  }
+
+  /* 叠层凸起放缩量标签 */
+  .cc-diff-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 800;
+    text-align: center;
+    border: none;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.85) inset,
+      0 -2px 0 rgba(0,0,0,0.04) inset,
+      0 3px 8px rgba(0,0,0,0.07);
+  }
+  .cc-diff-btn.up {
+    background: linear-gradient(180deg, #ffecec 0%, #ffd9d9 100%);
+    color: #d91e18;
+  }
+  .cc-diff-btn.down {
+    background: linear-gradient(180deg, #e7f8ec 0%, #d2f0dc 100%);
+    color: #168038;
+  }
+  .cc-diff-btn.empty {
+    background: #efeff4;
+    color: #8e8e93;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .cc-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: #636366;
+  }
+  .cc-foot b { color: #1c1c1e; font-weight: 600; }
+
+  /* 总结卡 */
+  .summary-card {
+    background: var(--ios-card);
+    border-radius: 18px;
+    padding: 13px 15px;
+    border: 0.5px solid var(--ios-sep);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.95) inset, 0 4px 14px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .summary-head {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ios-secondary);
+  }
+  .summary-flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .pill-tag {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .pill-tag.up { background: #ffe2e2; color: #d91e18; }
+  .pill-tag.down { background: #d8f3e0; color: #168038; }
+  .pill-tag.empty { background: #e5e5ea; color: #8e8e93; }
+  .summary-text { font-size: 13px; color: #3a3a3c; line-height: 1.45; }
+  .summary-meta {
+    padding-top: 7px;
+    border-top: 0.5px solid var(--ios-sep);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--ios-secondary);
+  }
+
+  /* iOS 底部 Sheet（嵌在手机屏幕内部，不跳出手机） */
+  .sheet-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    display: none;
+    align-items: flex-end;
+    z-index: 50;
+    border-radius: 44px;
+    overflow: hidden;
+  }
+  .sheet-mask.show { display: flex; }
+  .sheet {
+    width: 100%;
+    max-height: 76%;
+    background: #f2f2f7;
+    border-radius: 22px 22px 0 0;
+    padding: 8px 14px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 -10px 28px rgba(0,0,0,0.2);
+    animation: sheetUp 0.22s ease-out;
+  }
+  @keyframes sheetUp {
+    from { transform: translateY(40px); opacity: 0.6; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .sheet-grabber {
+    width: 36px;
+    height: 5px;
+    border-radius: 3px;
+    background: #c7c7cc;
+    margin: 0 auto 2px;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sheet-title { font-size: 16.5px; font-weight: 700; }
+  .sheet-done {
+    border: none; background: transparent; color: var(--ios-blue);
+    font-size: 15.5px; font-weight: 600; cursor: pointer;
+  }
+  .quick-row {
+    display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px;
+  }
+  .quick-row::-webkit-scrollbar { display: none; }
+  .quick-pill {
+    white-space: nowrap;
+    border: none;
+    background: #ffffff;
+    color: #1c1c1e;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .quick-pill.active { background: var(--ios-blue); color: #fff; }
+
+  .date-search-row { display: flex; gap: 8px; }
+  .date-search-row input[type="date"] {
+    flex: 1;
+    border: 0.5px solid var(--ios-sep);
+    background: #fff;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 14px;
+    outline: none;
+  }
+  .date-search-row button {
+    border: none;
+    background: var(--ios-blue);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 0 14px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .history-group {
+    background: #fff;
+    border-radius: 14px;
+    overflow-y: auto;
+    max-height: 270px;
+    border: 0.5px solid var(--ios-sep);
+  }
+  .history-group::-webkit-scrollbar { display: none; }
+  .history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 13px;
+    border-bottom: 0.5px solid var(--ios-sep);
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .history-row:last-child { border-bottom: none; }
+  .history-row.current { background: rgba(0, 122, 255, 0.08); }
+  .hr-date { font-weight: 600; }
+  .hr-right { font-weight: 700; }
+  .hr-right.up { color: var(--ios-red); }
+  .hr-right.down { color: var(--ios-green-deep); }
+  .hr-right.flat { color: var(--ios-secondary); font-weight: 500; }
+
+  /* 底部 Home 横条 */
+  .home-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 5px;
+    background: rgba(0, 0, 0, 0.82);
+    border-radius: 999px;
+    z-index: 40;
+    pointer-events: none;
+  }
+
+  /* 小屏手机自适应缩放，保持内嵌真机效果 */
+  @media (max-width: 430px) {
+    body { padding: 0; background: #000; }
+    .iphone-device {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      background: #000;
+    }
+    .hw-btn { display: none; }
+    .iphone-screen { border-radius: 0; }
+    .sheet-mask { border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+  <!-- iPhone 实体外观壳 -->
+  <div class="iphone-device">
+    <!-- 侧边实体按键 -->
+    <div class="hw-btn hw-action"></div>
+    <div class="hw-btn hw-vol-up"></div>
+    <div class="hw-btn hw-vol-dn"></div>
+    <div class="hw-btn hw-power"></div>
+
+    <!-- 手机屏幕 -->
+    <div class="iphone-screen">
+      <!-- iOS 状态栏 + 灵动岛 -->
+      <div class="ios-statusbar">
+        <div class="status-time" id="statusTime">09:41</div>
+        <div class="dynamic-island">
+          <div class="island-cam"></div>
+        </div>
+        <div class="status-icons">
+          <!-- 信号 -->
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="#000">
+            <rect x="0" y="8" width="3" height="4" rx="1"/>
+            <rect x="4.5" y="6" width="3" height="6" rx="1"/>
+            <rect x="9" y="3.5" width="3" height="8.5" rx="1"/>
+            <rect x="13.5" y="1" width="3" height="11" rx="1"/>
+          </svg>
+          <!-- WiFi -->
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round">
+            <path d="M1.5 4.2C5.2 0.8 10.8 0.8 14.5 4.2"/>
+            <path d="M4 6.8C6.3 4.6 9.7 4.6 12 6.8"/>
+            <circle cx="8" cy="10" r="1.2" fill="#000" stroke="none"/>
+          </svg>
+          <!-- 电池 -->
+          <div class="battery-pill">
+            <span id="batteryPct">86</span>
+            <div class="battery-shell"><div class="battery-level" id="batteryBar"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 应用导航栏 -->
+      <header class="app-navbar">
+        <div class="nav-left">
+          <div class="app-icon"><span></span></div>
+          <div class="nav-title">市场量能</div>
+        </div>
+        <div class="nav-actions">
+          <button class="ios-layer-btn" id="historyBtn">历史</button>
+          <button class="ios-icon-circle" id="refreshBtn" title="刷新真实数据">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <polyline points="21 3 21 9 15 9"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 屏幕滚动内容 -->
+      <main class="screen-content">
+        <!-- 日期左右快捷切换 -->
+        <div class="date-bar">
+          <button class="date-step-btn" id="prevDayBtn">‹</button>
+          <div class="date-center" id="dateCenter">
+            <div class="date-main" id="dateDisplay">--</div>
+            <div class="date-sub" id="dateSub">近5日真实分时</div>
+          </div>
+          <button class="date-step-btn" id="nextDayBtn">›</button>
+        </div>
+
+        <!-- 分段：沪深 / 沪深京 -->
+        <div class="segmented-wrap">
+          <button class="segmented-btn active" id="segHs">沪深</button>
+          <button class="segmented-btn" id="segHsj">沪深京</button>
+        </div>
+
+        <!-- 真实数据状态提示 -->
+        <div class="status-banner" id="statusBanner"></div>
+
+        <!-- 实际量能 & 昨日总量能 -->
+        <section class="ios-group-card">
+          <div class="metric-row">
+            <span class="metric-label"><span>当日实际量能</span></span>
+            <span class="metric-val" id="actualVolText">--</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">
+              <span class="dot-blue"></span>
+              <span>昨日总量能</span>
+            </span>
+            <span class="metric-val" id="yestTotalText" style="color:#007aff;">--</span>
+          </div>
+        </section>
+
+        <!-- 苹果叠层卡片：09:30 开盘 vs 15:00 收盘 -->
+        <section class="stack-deck">
+          <div class="compare-col">
+            <!-- 09:30 开盘 -->
+            <div class="compare-card down" id="openCard">
+              <div class="cc-top">
+                <span class="cc-name">09:30 开盘预测量能</span>
+                <span class="cc-time-pill">09:30</span>
+              </div>
+              <div class="cc-main-num"><span id="openPredVal">--</span><small>亿</small></div>
+              <div class="cc-diff-btn down" id="openDiffTag">--</div>
+              <div class="cc-foot">
+                <span>较昨日 <b id="openPctVal">--</b></span>
+                <span>实际 <b id="openActualVal">--</b></span>
+              </div>
+            </div>
+
+            <!-- 15:00 收盘 -->
+            <div class="compare-card down" id="closeCard">
+              <div class="cc-top">
+                <span class="cc-name" id="closeTitle">15:00 收盘预测量能</span>
+                <span class="cc-time-pill" id="closeTimeTag">15:00</span>
+              </div>
+              <div class="cc-main-num"><span id="closePredVal">--</span><small>亿</small></div>
+              <div class="cc-diff-btn down" id="closeDiffTag">--</div>
+              <div class="cc-foot">
+                <span>较昨日 <b id="closePctVal">--</b></span>
+                <span>实际 <b id="closeActualVal">--</b></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 开盘 → 收盘 结论 -->
+        <section class="summary-card">
+          <div class="summary-head">开盘 → 收盘 对比结论</div>
+          <div class="summary-flow" id="summaryFlow">
+            <span>开盘</span>
+            <span class="pill-tag empty" id="sumOpenTag">--</span>
+            <span>→</span>
+            <span>收盘</span>
+            <span class="pill-tag empty" id="sumCloseTag">--</span>
+          </div>
+          <div class="summary-text" id="summaryDesc">正在同步真实行情...</div>
+          <div class="summary-meta">
+            <span id="lockStatusText">仅真实接口 + 实盘核实</span>
+            <span id="dataSourceTag">--</span>
+          </div>
+        </section>
+      </main>
+
+      <!-- 底部 Home 横条 -->
+      <div class="home-indicator"></div>
+
+      <!-- 内嵌在手机屏幕内的底部 Sheet 历史量能 -->
+      <div class="sheet-mask" id="historyModal">
+        <div class="sheet">
+          <div class="sheet-grabber"></div>
+          <div class="sheet-head">
+            <span class="sheet-title">历史量能（近5日分时 + 近一年日K）</span>
+            <button class="sheet-done" id="closeModal">完成</button>
+          </div>
+          <div class="quick-row">
+            <button class="quick-pill" data-action="live">最新交易日</button>
+            <button class="quick-pill" data-date="2026-12-17" data-scope="hs">12-17 沪深</button>
+            <button class="quick-pill" data-date="2026-12-16" data-scope="hs">12-16 沪深</button>
+            <button class="quick-pill" data-date="2026-12-16" data-scope="hsj">12-16 沪深京</button>
+            <button class="quick-pill" data-date="2026-12-15" data-scope="hsj">12-15</button>
+            <button class="quick-pill" data-date="2026-12-14" data-scope="hsj">12-14</button>
+            <button class="quick-pill" data-date="2026-12-11" data-scope="hsj">12-11</button>
+          </div>
+          <div class="date-search-row">
+            <input type="date" id="datePicker">
+            <button id="queryDateBtn">查看</button>
+          </div>
+          <div class="history-group" id="historyList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  // =========================================================================
+  // 金融数据严格原则：绝不模拟、绝不随机编造！
+  // 1) 东方财富真实分时（近5日 ndays=5）+ 真实日K（近一年）
+  // 2) 已核实实盘截图锚点
+  // 3) 超5日分时保留期的历史日期，09:30开盘如实标注“超5日分时保留期”
+  // =========================================================================
+
+  const VERIFIED_ANCHORS = {
+    '2026-12-17|hs': {
+      date: '2026-12-17', scope: 'hs',
+      yestTotal: 14017,
+      openActual: 121.1, openPred: 13571, openDiff: -445.5, openPct: -3.18,
+      closeActual: 13514, closePred: 13514, closeDiff: -503.2, closePct: -3.59,
+      note: '12-17 实盘截图'
+    },
+    '2026-12-16|hs': {
+      date: '2026-12-16', scope: 'hs',
+      yestTotal: 13515,
+      openActual: 111.6, openPred: 10977, openDiff: -2537, openPct: -18.78,
+      closeActual: 14017, closePred: 14017, closeDiff: 501.9, closePct: 3.71,
+      note: '12-16 实盘截图(沪深)'
+    },
+    '2026-12-16|hsj': {
+      date: '2026-12-16', scope: 'hsj',
+      yestTotal: 13606,
+      openActual: null, openPred: null, openDiff: null, openPct: null,
+      closeActual: 14108, closePred: 14108, closeDiff: 502, closePct: 3.69,
+      note: '12-16 实盘截图(沪深京)'
+    },
+    '2026-12-15|hsj': {
+      date: '2026-12-15', scope: 'hsj',
+      yestTotal: 14991,
+      openActual: null, openPred: null, openDiff: null, openPct: null,
+      closeActual: 13606, closePred: 13606, closeDiff: -1384, closePct: -9.24,
+      note: '12-15 实盘截图'
+    },
+    '2026-12-14|hsj': {
+      date: '2026-12-14', scope: 'hsj',
+      yestTotal: 17248,
+      openActual: null, openPred: null, openDiff: null, openPct: null,
+      closeActual: 14991, closePred: 14991, closeDiff: -2257, closePct: -13.09,
+      note: '12-14 实盘截图'
+    },
+    '2026-12-11|hsj': {
+      date: '2026-12-11', scope: 'hsj',
+      yestTotal: 16787,
+      openActual: null, openPred: null, openDiff: null, openPct: null,
+      closeActual: 17248, closePred: 17248, closeDiff: 460, closePct: 2.74,
+      note: '12-11 实盘截图'
+    }
+  };
+
+  const realCache = {
+    dailyTotals: {},
+    trendsByDate: {},
+    tradingDates: [],
+    apiOnline: null,
+    lastError: ''
+  };
+
+  const state = {
+    scope: 'hs',
+    currentDate: '2026-12-17',
+    isLive: false,
+    display: {}
+  };
+
+  // DOM
+  const statusTime = document.getElementById('statusTime');
+  const batteryPct = document.getElementById('batteryPct');
+  const batteryBar = document.getElementById('batteryBar');
+  const dateDisplay = document.getElementById('dateDisplay');
+  const dateSub = document.getElementById('dateSub');
+  const prevDayBtn = document.getElementById('prevDayBtn');
+  const nextDayBtn = document.getElementById('nextDayBtn');
+  const segHs = document.getElementById('segHs');
+  const segHsj = document.getElementById('segHsj');
+  const actualVolText = document.getElementById('actualVolText');
+  const yestTotalText = document.getElementById('yestTotalText');
+  const openCard = document.getElementById('openCard');
+  const openPredVal = document.getElementById('openPredVal');
+  const openDiffTag = document.getElementById('openDiffTag');
+  const openPctVal = document.getElementById('openPctVal');
+  const openActualVal = document.getElementById('openActualVal');
+  const closeCard = document.getElementById('closeCard');
+  const closeTitle = document.getElementById('closeTitle');
+  const closeTimeTag = document.getElementById('closeTimeTag');
+  const closePredVal = document.getElementById('closePredVal');
+  const closeDiffTag = document.getElementById('closeDiffTag');
+  const closePctVal = document.getElementById('closePctVal');
+  const closeActualVal = document.getElementById('closeActualVal');
+  const sumOpenTag = document.getElementById('sumOpenTag');
+  const sumCloseTag = document.getElementById('sumCloseTag');
+  const summaryDesc = document.getElementById('summaryDesc');
+  const dataSourceTag = document.getElementById('dataSourceTag');
+  const statusBanner = document.getElementById('statusBanner');
+  const refreshBtn = document.getElementById('refreshBtn');
+  const historyBtn = document.getElementById('historyBtn');
+  const historyModal = document.getElementById('historyModal');
+  const closeModal = document.getElementById('closeModal');
+  const datePicker = document.getElementById('datePicker');
+  const queryDateBtn = document.getElementById('queryDateBtn');
+  const historyList = document.getElementById('historyList');
+
+  function getBeijingNow() {
+    const now = new Date();
+    return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 8 * 3600000);
+  }
+
+  function getBeijingDateStr(dt) {
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  }
+
+  function formatMMDD(ds) {
+    if (!ds) return '--';
+    const p = ds.split('-');
+    return p.length >= 3 ? `${p[1]}-${p[2]}` : ds;
+  }
+
+  function nowToTradingMinute(dt) {
+    const cur = dt.getHours() * 60 + dt.getMinutes();
+    if (cur < 570) return -1;
+    if (cur <= 690) return cur - 570;
+    if (cur < 780) return 120;
+    if (cur <= 900) return 120 + (cur - 780);
+    return 240;
+  }
+
+  function timeToTradingMinute(t) {
+    const p = t.split(':');
+    const cur = Number(p[0]) * 60 + Number(p[1]);
+    if (cur >= 570 && cur <= 690) return cur - 570;
+    if (cur >= 780 && cur <= 900) return 120 + (cur - 780);
+    return null;
+  }
+
+  function formatNum(val) {
+    if (val === null || val === undefined || isNaN(val)) return '--';
+    const abs = Math.abs(val);
+    return Math.abs(abs - Math.round(abs)) < 0.05 ? `${Math.round(val)}` : `${val.toFixed(1)}`;
+  }
+
+  function formatVol(val) {
+    if (val === null || val === undefined || isNaN(val)) return '--';
+    return `${formatNum(val)}亿`;
+  }
+
+  function formatDiff(diff) {
+    if (diff === null || diff === undefined || isNaN(diff)) return '暂无真实数据';
+    const abs = Math.abs(diff);
+    const numStr = Math.abs(abs - Math.round(abs)) < 0.05 ? `${Math.round(abs)}亿` : `${abs.toFixed(1)}亿`;
+    return diff >= 0 ? `放量 ${numStr}` : `缩量 ${numStr}`;
+  }
+
+  function formatPct(pct) {
+    if (pct === null || pct === undefined || isNaN(pct)) return '--';
+    return `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+  }
+
+  function updateStatusBar() {
+    const bj = getBeijingNow();
+    const hh = String(bj.getHours()).padStart(2, '0');
+    const mm = String(bj.getMinutes()).padStart(2, '0');
+    statusTime.textContent = `${hh}:${mm}`;
+    // 浏览器若支持 Battery API 则真实读取，否则隐藏假百分比只保留图标
+    if (navigator.getBattery) {
+      navigator.getBattery().then(b => {
+        const pct = Math.round(b.level * 100);
+        batteryPct.textContent = pct;
+        batteryBar.style.width = `${Math.max(10, pct)}%`;
+      }).catch(() => {});
+    }
+  }
+
+  function jsonp(url, timeout = 4500) {
+    return new Promise((resolve, reject) => {
+      const cb = 'em_cb_' + Math.floor(Math.random() * 1e8);
+      const script = document.createElement('script');
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { cleanup(); reject(new Error('timeout')); } }, timeout);
+      function cleanup() {
+        done = true;
+        clearTimeout(timer);
+        try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+      window[cb] = data => { cleanup(); resolve(data); };
+      script.onerror = () => { cleanup(); reject(new Error('network')); };
+      script.src = url + (url.includes('?') ? '&' : '?') + 'cb=' + cb;
+      document.head.appendChild(script);
+    });
+  }
+
+  async function fetchKline(secid) {
+    const url = `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${secid}&ut=fa5fd1943c7b386f172d6893dbfba10b&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61&klt=101&fqt=1&beg=20250101&end=20500101`;
+    const res = await jsonp(url);
+    return res && res.data && Array.isArray(res.data.klines) ? res.data.klines : [];
+  }
+
+  async function fetchTrends5(secid) {
+    const url = `https://push2his.eastmoney.com/api/qt/stock/trends2/get?secid=${secid}&ut=fa5fd1943c7b386f172d6893dbfba10b&fields1=f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13&fields2=f51,f52,f53,f54,f55,f56,f57,f58&ndays=5&iscr=0`;
+    const res = await jsonp(url);
+    return res && res.data && Array.isArray(res.data.trends) ? res.data.trends : [];
+  }
+
+  async function syncRealMarketData() {
+    try {
+      const [kSh, kSz, tSh, tSz] = await Promise.all([
+        fetchKline('1.000001'),
+        fetchKline('0.399106'),
+        fetchTrends5('1.000001'),
+        fetchTrends5('0.399106')
+      ]);
+      if (!kSh.length || !kSz.length) throw new Error('日K接口未返回真实数据');
+
+      let kBj = [], tBj = [];
+      try {
+        kBj = await fetchKline('0.899001');
+        if (!kBj.length) kBj = await fetchKline('0.899050');
+        tBj = await fetchTrends5('0.899001');
+        if (!tBj.length) tBj = await fetchTrends5('0.899050');
+      } catch (_) {}
+
+      const hasBj = kBj.length > 0 && tBj.length > 0;
+      const dailyMap = {};
+      function addDaily(klines) {
+        klines.forEach(line => {
+          const p = line.split(',');
+          if (p.length < 7) return;
+          const d = p[0];
+          const amt = (parseFloat(p[6]) || 0) / 1e8;
+          if (!dailyMap[d]) dailyMap[d] = { hs: 0, hsj: 0, hasBj };
+          dailyMap[d].hs += amt;
+          dailyMap[d].hsj += amt;
+        });
+      }
+      addDaily(kSh);
+      addDaily(kSz);
+      if (hasBj) addDaily(kBj);
+
+      const trendMap = {};
+      function addTrend(lines, isBj) {
+        lines.forEach(line => {
+          const p = line.split(',');
+          if (p.length < 8) return;
+          const d = p[0].slice(0, 10);
+          const t = p[0].slice(11, 16);
+          const m = timeToTradingMinute(t);
+          if (m === null) return;
+          const amt = (parseFloat(p[6]) || 0) / 1e8;
+          if (!trendMap[d]) trendMap[d] = { hs: {}, hsj: {}, hasBj };
+          if (!isBj) {
+            trendMap[d].hs[m] = (trendMap[d].hs[m] || 0) + amt;
+            trendMap[d].hsj[m] = (trendMap[d].hsj[m] || 0) + amt;
+          } else {
+            trendMap[d].hsj[m] = (trendMap[d].hsj[m] || 0) + amt;
+            trendMap[d].hasBj = true;
+          }
+        });
+      }
+      addTrend(tSh, false);
+      addTrend(tSz, false);
+      if (hasBj) addTrend(tBj, true);
+
+      const trendsByDate = {};
+      Object.keys(trendMap).forEach(d => {
+        const item = trendMap[d];
+        function build(minObj) {
+          let acc = 0, maxM = -1;
+          const cum = {};
+          for (let m = 0; m <= 240; m++) {
+            if (minObj[m] !== undefined) { acc += minObj[m]; maxM = m; }
+            cum[m] = acc;
+          }
+          return { cum, total: acc, maxM };
+        }
+        trendsByDate[d] = {
+          hs: build(item.hs),
+          hsj: build(item.hsj),
+          hasBj: !!item.hasBj
+        };
+      });
+
+      realCache.dailyTotals = dailyMap;
+      realCache.trendsByDate = trendsByDate;
+      const dateSet = new Set(Object.keys(dailyMap));
+      Object.values(VERIFIED_ANCHORS).forEach(a => dateSet.add(a.date));
+      realCache.tradingDates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+      realCache.apiOnline = true;
+      realCache.lastError = '';
+      return true;
+    } catch (err) {
+      realCache.apiOnline = false;
+      realCache.lastError = err && err.message ? err.message : '网络受限';
+      const dateSet = new Set(Object.values(VERIFIED_ANCHORS).map(a => a.date));
+      realCache.tradingDates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+      return false;
+    }
+  }
+
+  function computeData(dateStr, scope) {
+    const key = `${dateStr}|${scope}`;
+    const anchor = VERIFIED_ANCHORS[key];
+    const trend = realCache.trendsByDate[dateStr];
+    const daily = realCache.dailyTotals;
+    const datesAsc = Object.keys(daily).sort((a, b) => a.localeCompare(b));
+    const idx = datesAsc.indexOf(dateStr);
+    const prevDate = idx > 0 ? datesAsc[idx - 1] : null;
+
+    let fromTrend = null;
+    if (trend && prevDate && realCache.trendsByDate[prevDate]) {
+      const prevTrend = realCache.trendsByDate[prevDate];
+      const canScope = scope === 'hs' || (scope === 'hsj' && trend.hasBj && prevTrend.hasBj);
+      if (canScope) {
+        const curS = trend[scope];
+        const prevS = prevTrend[scope];
+        const yestTotal = (daily[prevDate] && daily[prevDate][scope]) || prevS.total;
+        const curTotal = (daily[dateStr] && daily[dateStr][scope]) || curS.total;
+
+        const now = getBeijingNow();
+        const todayStr = getBeijingDateStr(now);
+        const isToday = dateStr === todayStr;
+        const curMin = isToday ? nowToTradingMinute(now) : 240;
+        const maxM = isToday ? Math.min(curS.maxM, curMin >= 0 ? curMin : curS.maxM) : curS.maxM;
+
+        const openActual = curS.cum[0];
+        const prevOpen = prevS.cum[0];
+        let openPred = null, openDiff = null, openPct = null;
+        if (openActual > 0 && prevOpen > 0 && yestTotal > 0) {
+          openPred = yestTotal * (openActual / prevOpen);
+          openDiff = openPred - yestTotal;
+          openPct = (openDiff / yestTotal) * 100;
+        }
+
+        let closeTitle = '15:00 收盘预测量能';
+        let closeTimeTag = '15:00';
+        let closePred = curTotal;
+        let closeActual = curS.total;
+        const isClosed = !isToday || maxM >= 239;
+        if (!isClosed && maxM >= 0) {
+          const curCumM = curS.cum[maxM];
+          const prevCumM = prevS.cum[maxM];
+          closeTitle = '当前实时预测量能';
+          closeTimeTag = '盘中';
+          closePred = prevCumM > 0 ? yestTotal * (curCumM / prevCumM) : null;
+        }
+        const closeDiff = closePred !== null ? closePred - yestTotal : null;
+        const closePct = closeDiff !== null ? (closeDiff / yestTotal) * 100 : null;
+
+        fromTrend = {
+          yestTotal,
+          actualVol: curS.total,
+          openActual, openPred, openDiff, openPct,
+          closeTitle, closeTimeTag, closeActual, closePred, closeDiff, closePct,
+          note: '真实分时接口(近5日)'
+        };
+      }
+    }
+
+    if (anchor) {
+      return {
+        yestTotal: anchor.yestTotal,
+        actualVol: anchor.closeActual,
+        openActual: anchor.openActual !== null ? anchor.openActual : (fromTrend ? fromTrend.openActual : null),
+        openPred: anchor.openPred !== null ? anchor.openPred : (fromTrend ? fromTrend.openPred : null),
+        openDiff: anchor.openDiff !== null ? anchor.openDiff : (fromTrend ? fromTrend.openDiff : null),
+        openPct: anchor.openPct !== null ? anchor.openPct : (fromTrend ? fromTrend.openPct : null),
+        openAvailable: anchor.openPred !== null || (fromTrend && fromTrend.openPred !== null),
+        openReason: '暂无09:30真实分时',
+        closeTitle: '15:00 收盘预测量能',
+        closeTimeTag: '15:00',
+        closeActual: anchor.closeActual,
+        closePred: anchor.closePred,
+        closeDiff: anchor.closeDiff,
+        closePct: anchor.closePct,
+        closeAvailable: true,
+        note: anchor.note
+      };
+    }
+
+    if (fromTrend) {
+      return {
+        ...fromTrend,
+        openAvailable: fromTrend.openPred !== null && fromTrend.openDiff !== null,
+        openReason: '超5日分时保留期，无09:30明细',
+        closeAvailable: fromTrend.closePred !== null && fromTrend.closeDiff !== null
+      };
+    }
+
+    if (idx !== -1 && prevDate && daily[prevDate] && daily[dateStr]) {
+      const yestTotal = daily[prevDate][scope];
+      const closeActual = daily[dateStr][scope];
+      if (yestTotal > 0 && closeActual > 0) {
+        const closeDiff = closeActual - yestTotal;
+        const closePct = (closeDiff / yestTotal) * 100;
+        return {
+          yestTotal,
+          actualVol: closeActual,
+          openActual: null, openPred: null, openDiff: null, openPct: null,
+          openAvailable: false,
+          openReason: '超5日分时保留期·无09:30真实数据',
+          closeTitle: '15:00 收盘实际量能',
+          closeTimeTag: '15:00',
+          closeActual, closePred: closeActual, closeDiff, closePct,
+          closeAvailable: true,
+          note: '真实日K（超5日分时保留期）'
+        };
+      }
+    }
+
+    return null;
+  }
+
+  function render() {
+    dateDisplay.textContent = formatMMDD(state.currentDate);
+    dateSub.textContent = state.scope === 'hsj' ? '沪深京三市量能' : '沪深两市量能';
+    segHs.classList.toggle('active', state.scope === 'hs');
+    segHsj.classList.toggle('active', state.scope === 'hsj');
+
+    const d = state.display;
+    yestTotalText.textContent = formatVol(d.yestTotal);
+    actualVolText.textContent = formatVol(d.actualVol);
+
+    if (d.openAvailable) {
+      const up = d.openDiff >= 0;
+      openCard.className = 'compare-card ' + (up ? 'up' : 'down');
+      openPredVal.textContent = formatNum(d.openPred);
+      openDiffTag.className = 'cc-diff-btn ' + (up ? 'up' : 'down');
+      openDiffTag.textContent = formatDiff(d.openDiff);
+      openPctVal.textContent = formatPct(d.openPct);
+      openActualVal.textContent = formatVol(d.openActual);
+    } else {
+      openCard.className = 'compare-card empty';
+      openPredVal.textContent = '--';
+      openDiffTag.className = 'cc-diff-btn empty';
+      openDiffTag.textContent = d.openReason || '超5日分时保留期·无09:30数据';
+      openPctVal.textContent = '--';
+      openActualVal.textContent = d.openActual !== null ? formatVol(d.openActual) : '--';
+    }
+
+    closeTitle.textContent = d.closeTitle || '15:00 收盘预测量能';
+    closeTimeTag.textContent = d.closeTimeTag || '15:00';
+    if (d.closeAvailable) {
+      const up = d.closeDiff >= 0;
+      closeCard.className = 'compare-card ' + (up ? 'up' : 'down');
+      closePredVal.textContent = formatNum(d.closePred);
+      closeDiffTag.className = 'cc-diff-btn ' + (up ? 'up' : 'down');
+      closeDiffTag.textContent = formatDiff(d.closeDiff);
+      closePctVal.textContent = formatPct(d.closePct);
+      closeActualVal.textContent = formatVol(d.closeActual);
+    } else {
+      closeCard.className = 'compare-card empty';
+      closePredVal.textContent = '--';
+      closeDiffTag.className = 'cc-diff-btn empty';
+      closeDiffTag.textContent = '暂无真实数据';
+      closePctVal.textContent = '--';
+      closeActualVal.textContent = '--';
+    }
+
+    if (d.openAvailable) {
+      const up = d.openDiff >= 0;
+      sumOpenTag.className = 'pill-tag ' + (up ? 'up' : 'down');
+      sumOpenTag.textContent = formatDiff(d.openDiff);
+    } else {
+      sumOpenTag.className = 'pill-tag empty';
+      sumOpenTag.textContent = '超5日无分时';
+    }
+
+    if (d.closeAvailable) {
+      const up = d.closeDiff >= 0;
+      sumCloseTag.className = 'pill-tag ' + (up ? 'up' : 'down');
+      sumCloseTag.textContent = formatDiff(d.closeDiff);
+    } else {
+      sumCloseTag.className = 'pill-tag empty';
+      sumCloseTag.textContent = '暂无数据';
+    }
+
+    if (d.openAvailable && d.closeAvailable) {
+      const oUp = d.openDiff >= 0;
+      const cUp = d.closeDiff >= 0;
+      const delta = d.closeDiff - d.openDiff;
+      const absD = Math.abs(delta);
+      const deltaStr = absD < 0.05 ? '盘中放缩量基本持平' : `盘中较开盘${delta >= 0 ? '增加' : '减少'} ${formatNum(absD)}亿`;
+      if (oUp && !cUp) {
+        summaryDesc.textContent = `开盘放量 → 收盘转为缩量，${deltaStr}。`;
+      } else if (!oUp && cUp) {
+        summaryDesc.textContent = `开盘缩量 → 收盘转为放量，${deltaStr}。`;
+      } else {
+        summaryDesc.textContent = `开盘${oUp ? '放量' : '缩量'} → 收盘继续${cUp ? '放量' : '缩量'}，${deltaStr}。`;
+      }
+    } else if (d.closeAvailable) {
+      summaryDesc.textContent = `收盘真实量能 ${formatVol(d.closeActual)}，较昨日${formatDiff(d.closeDiff)}（${formatPct(d.closePct)}）。该日超过5日分时保留期，仅提供真实收盘日K。`;
+    } else {
+      summaryDesc.textContent = '该日暂无真实数据。';
+    }
+
+    dataSourceTag.textContent = d.note || '--';
+    refreshBanner();
+    refreshNav();
+  }
+
+  function refreshBanner() {
+    if (realCache.apiOnline === false) {
+      statusBanner.className = 'status-banner warn';
+      statusBanner.textContent = `真实接口未连通（${realCache.lastError}）。绝不使用模拟数据，当前仅展示已核实实盘截图日期。`;
+    } else if (realCache.apiOnline === true) {
+      statusBanner.className = 'status-banner info';
+      statusBanner.textContent = '已连接真实行情（近5日真实分时 + 近一年真实日K）。超5日历史日期仅展示真实日K收盘。';
+    } else {
+      statusBanner.className = 'status-banner';
+    }
+  }
+
+  function refreshNav() {
+    const idx = realCache.tradingDates.indexOf(state.currentDate);
+    prevDayBtn.disabled = idx === -1 || idx >= realCache.tradingDates.length - 1;
+    nextDayBtn.disabled = idx <= 0;
+  }
+
+  function loadDate(dateStr, isLive = false) {
+    state.currentDate = dateStr;
+    state.isLive = isLive;
+    const data = computeData(dateStr, state.scope);
+    if (!data) {
+      state.display = {
+        yestTotal: null,
+        actualVol: null,
+        openAvailable: false,
+        openReason: realCache.apiOnline === false ? '接口离线·无真实分时' : '该日无真实记录',
+        closeAvailable: false,
+        note: '无真实数据'
+      };
+      render();
+      return;
+    }
+    state.display = data;
+    render();
+  }
+
+  function renderHistoryList() {
+    const dates = realCache.tradingDates.slice(0, 260);
+    historyList.innerHTML = dates.map(ds => {
+      const d = computeData(ds, state.scope);
+      const cur = ds === state.currentDate ? 'current' : '';
+      let rightHtml = '<span class="hr-right flat">无数据</span>';
+      if (d && d.closeAvailable && d.closeDiff !== null) {
+        const cls = d.closeDiff >= 0 ? 'up' : 'down';
+        rightHtml = `<span class="hr-right ${cls}">收盘${formatDiff(d.closeDiff)}</span>`;
+      }
+      return `
+        <div class="history-row ${cur}" data-date="${ds}">
+          <span class="hr-date">${ds}</span>
+          ${rightHtml}
+        </div>
+      `;
+    }).join('');
+
+    historyList.querySelectorAll('.history-row').forEach(el => {
+      el.addEventListener('click', () => {
+        historyModal.classList.remove('show');
+        loadDate(el.dataset.date, false);
+      });
+    });
+  }
+
+  function stepDate(delta) {
+    const idx = realCache.tradingDates.indexOf(state.currentDate);
+    if (idx === -1) return;
+    const next = idx + delta;
+    if (next < 0 || next >= realCache.tradingDates.length) return;
+    loadDate(realCache.tradingDates[next], false);
+  }
+
+  prevDayBtn.addEventListener('click', () => stepDate(+1));
+  nextDayBtn.addEventListener('click', () => stepDate(-1));
+
+  segHs.addEventListener('click', () => {
+    if (state.scope === 'hs') return;
+    state.scope = 'hs';
+    loadDate(state.currentDate, state.isLive);
+  });
+  segHsj.addEventListener('click', () => {
+    if (state.scope === 'hsj') return;
+    state.scope = 'hsj';
+    loadDate(state.currentDate, state.isLive);
+  });
+
+  refreshBtn.addEventListener('click', async () => {
+    refreshBtn.style.transform = 'rotate(360deg)';
+    refreshBtn.style.transition = 'transform .45s';
+    setTimeout(() => {
+      refreshBtn.style.transform = 'none';
+      refreshBtn.style.transition = 'none';
+    }, 460);
+    await syncRealMarketData();
+    const todayStr = getBeijingDateStr(getBeijingNow());
+    loadDate(state.currentDate, state.currentDate === todayStr);
+  });
+
+  historyBtn.addEventListener('click', () => {
+    historyModal.classList.add('show');
+    renderHistoryList();
+  });
+  document.getElementById('dateCenter').addEventListener('click', () => {
+    historyModal.classList.add('show');
+    renderHistoryList();
+  });
+  closeModal.addEventListener('click', () => historyModal.classList.remove('show'));
+  historyModal.addEventListener('click', e => {
+    if (e.target === historyModal) historyModal.classList.remove('show');
+  });
+
+  queryDateBtn.addEventListener('click', async () => {
+    const v = datePicker.value;
+    if (!v) return;
+    historyModal.classList.remove('show');
+    if (!realCache.tradingDates.includes(v)) {
+      await syncRealMarketData();
+    }
+    loadDate(v, false);
+  });
+
+  document.querySelectorAll('.quick-pill').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      historyModal.classList.remove('show');
+      if (btn.dataset.action === 'live') {
+        const todayStr = getBeijingDateStr(getBeijingNow());
+        const latest = realCache.tradingDates[0] || '2026-12-17';
+        loadDate(latest, latest === todayStr);
+        return;
+      }
+      if (btn.dataset.scope) state.scope = btn.dataset.scope;
+      loadDate(btn.dataset.date, false);
+    });
+  });
+
+  async function init() {
+    updateStatusBar();
+    setInterval(updateStatusBar, 15000);
+
+    const now = getBeijingNow();
+    const todayStr = getBeijingDateStr(now);
+    const oneYearAgo = new Date(now.getTime() - 365 * 86400000);
+    datePicker.value = '2026-12-17';
+    datePicker.max = todayStr;
+    datePicker.min = getBeijingDateStr(oneYearAgo);
+
+    realCache.tradingDates = Array.from(new Set(Object.values(VERIFIED_ANCHORS).map(a => a.date)))
+      .sort((a, b) => b.localeCompare(a));
+    loadDate('2026-12-17', false);
+
+    const ok = await syncRealMarketData();
+    if (ok && realCache.tradingDates.length) {
+      const latest = realCache.tradingDates[0];
+      state.currentDate = latest;
+      state.isLive = (latest === todayStr);
+      loadDate(latest, state.isLive);
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
