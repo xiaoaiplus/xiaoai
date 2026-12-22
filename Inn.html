@@ -1,0 +1,627 @@
+元婴
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>路飞 · 整齐划一 · 哈哈哈哈</title>
+<style>
+  :root{
+    --red: #b02a24;
+    --vest: #a5231e;
+    --paper: #f8f6ef;
+    --ink: #12110f;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ height:100%; margin:0; }
+  body{
+    background:
+      radial-gradient(1200px 700px at 50% 20%, #8a201c 0%, #5f1411 70%, #3d0d0b 100%);
+    font-family: "PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    min-height:100vh; padding:18px;
+    overflow:hidden;
+    -webkit-user-select:none; user-select:none;
+  }
+
+  .stage{
+    position:relative;
+    width: min(92vw, 600px);
+    aspect-ratio: 600 / 650;
+    background: var(--red);
+    border-radius: 10px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 4px #1a0b0a, 0 0 0 8px #7e1c18;
+    cursor:pointer;
+    outline:none;
+    transition: transform .18s ease;
+    overflow: visible;
+    isolation: isolate;
+  }
+  .stage:hover{ transform: translateY(-3px) scale(1.006); }
+  .stage:active{ transform: translateY(1px) scale(.996); }
+
+  .stage::before{
+    content:"";
+    position:absolute; inset:0;
+    border-radius:10px;
+    background: repeating-conic-gradient(from 0deg,
+      rgba(255,242,210,.30) 0deg 6deg,
+      transparent 6deg 19deg);
+    opacity:0;
+    pointer-events:none;
+    mix-blend-mode: screen;
+    z-index: 1;
+  }
+  .stage.laughing::before{
+    animation: burst .55s ease-out;
+  }
+  @keyframes burst{
+    0%{ opacity:0; transform: scale(.82) rotate(0deg); }
+    28%{ opacity:.95; }
+    100%{ opacity:0; transform: scale(1.18) rotate(9deg); }
+  }
+
+  .art{
+    position:absolute; inset:0;
+    transform-origin: 50% 86%;
+    z-index: 2;
+    will-change: transform;
+  }
+  .art svg, .art img{
+    width:100%; height:100%;
+    display:block;
+    object-fit: contain;
+    border-radius:10px;
+  }
+
+  .stage.laughing .art{
+    animation: artBounce .5s ease-in-out 2;
+  }
+  @keyframes artBounce{
+    0%,100%{ transform: scale(1) rotate(0deg) translateY(0); }
+    22%{ transform: scale(1.028,.982) rotate(-.9deg) translateY(-4px); }
+    48%{ transform: scale(.988,1.022) rotate(.9deg) translateY(2px); }
+    74%{ transform: scale(1.016,.99) rotate(-.5deg) translateY(-2px); }
+  }
+
+  #hat, #headWrap, #mouth{ will-change: transform; }
+  #hat{ transform-box: fill-box; transform-origin: 50% 65%; }
+  #headWrap{ transform-box: fill-box; transform-origin: 50% 88%; }
+  #mouth{ transform-box: fill-box; transform-origin: 50% 48%; }
+
+  .stage.laughing #hat{ animation: hatBob .5s ease-in-out 2; }
+  .stage.laughing #headWrap{ animation: headShake .5s ease-in-out 2; }
+  .stage.laughing #mouth{ animation: mouthOpen .5s ease-in-out 2; }
+
+  @keyframes hatBob{
+    0%,100%{ transform: translateY(0) rotate(0deg); }
+    50%{ transform: translateY(-12px) rotate(-1.6deg); }
+  }
+  @keyframes headShake{
+    0%,100%{ transform: rotate(0deg); }
+    25%{ transform: rotate(-2.2deg); }
+    75%{ transform: rotate(2.2deg); }
+  }
+  @keyframes mouthOpen{
+    0%,100%{ transform: scale(1,1); }
+    50%{ transform: scale(1.04, 1.22); }
+  }
+
+  /* ================= 新增：整齐划一文字 ================= */
+  .slogan{
+    position:absolute;
+    z-index: 12;
+    font-weight: 900;
+    color: #fff4d6;
+    -webkit-text-stroke: 3.5px #12110f;
+    paint-order: stroke fill;
+    text-shadow: 3px 3px 0 #12110f, 0 0 18px rgba(255,200,90,.55);
+    letter-spacing: .08em;
+    pointer-events:none;
+    white-space: nowrap;
+    will-change: transform;
+  }
+  .slogan-top{
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-1deg);
+    font-size: clamp(24px, 5.2vw, 40px);
+  }
+  .slogan-left{
+    left: 8px;
+    top: 42%;
+    transform: translateY(-50%) rotate(-90deg);
+    transform-origin: left center;
+    font-size: clamp(16px, 3.4vw, 25px);
+    color: #ffe9b8;
+  }
+  .slogan-right{
+    right: 8px;
+    top: 42%;
+    transform: translateY(-50%) rotate(90deg);
+    transform-origin: right center;
+    font-size: clamp(16px, 3.4vw, 25px);
+    color: #ffe9b8;
+  }
+
+  .stage.laughing .slogan{
+    animation: sloganPop .5s ease-in-out 2;
+  }
+  @keyframes sloganPop{
+    0%,100%{ filter: brightness(1); }
+    50%{ filter: brightness(1.5); }
+  }
+  .stage.laughing .slogan-top{
+    animation: sloganTop .5s ease-in-out 2;
+  }
+  @keyframes sloganTop{
+    0%,100%{ transform: translateX(-50%) rotate(-1deg) scale(1); }
+    50%{ transform: translateX(-50%) rotate(-1deg) scale(1.13); }
+  }
+  .stage.laughing .slogan-left{
+    animation: sloganLeft .5s ease-in-out 2;
+  }
+  @keyframes sloganLeft{
+    0%,100%{ transform: translateY(-50%) rotate(-90deg) translateX(0); }
+    50%{ transform: translateY(-50%) rotate(-90deg) translateX(-8px); }
+  }
+  .stage.laughing .slogan-right{
+    animation: sloganRight .5s ease-in-out 2;
+  }
+  @keyframes sloganRight{
+    0%,100%{ transform: translateY(-50%) rotate(90deg) translateX(0); }
+    50%{ transform: translateY(-50%) rotate(90deg) translateX(-8px); }
+  }
+
+  .ha-float{
+    position:absolute;
+    z-index: 20;
+    font-weight: 900;
+    font-family: "Arial Black","PingFang SC","Microsoft YaHei",sans-serif;
+    color: #fff8e8;
+    -webkit-text-stroke: 3px #12110f;
+    paint-order: stroke fill;
+    text-shadow: 3px 3px 0 #12110f;
+    pointer-events:none;
+    white-space: nowrap;
+    animation: haFloat .95s cubic-bezier(.17,.67,.35,1) forwards;
+    transform: translate(-50%,-50%);
+  }
+  @keyframes haFloat{
+    0%{ opacity:0; transform: translate(-50%,-50%) scale(.25) rotate(0deg); }
+    16%{ opacity:1; transform:
+        translate(calc(-50% + var(--dx)*.28), calc(-50% + var(--dy)*.28))
+        scale(1.16) rotate(var(--rot)); }
+    100%{ opacity:0; transform:
+        translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)))
+        scale(.92) rotate(var(--rot)); }
+  }
+
+  .hint{
+    position:absolute;
+    left:50%; bottom:14px;
+    transform: translateX(-50%);
+    z-index: 6;
+    color:#ffe9c9;
+    font-size: clamp(12px, 2.6vw, 15px);
+    letter-spacing: 1px;
+    background: rgba(20,8,7,.55);
+    border: 1.5px solid rgba(255,230,190,.45);
+    padding: 6px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(3px);
+    pointer-events:none;
+    animation: hintPulse 2s ease-in-out infinite;
+  }
+  @keyframes hintPulse{
+    0%,100%{ opacity:.85; }
+    50%{ opacity:1; transform: translateX(-50%) scale(1.04); }
+  }
+
+  .tip{
+    margin: 14px 0 0;
+    color:#e6b8a8;
+    font-size: 13px;
+    letter-spacing: .5px;
+    text-align:center;
+    opacity:.9;
+  }
+  .tip b{ color:#ffd9a6; }
+</style>
+</head>
+<body>
+
+  <div class="stage" id="stage" tabindex="0" role="button" aria-label="点击路飞，哈哈大笑">
+    <!-- 新增口号文字 -->
+    <div class="slogan slogan-top">整齐划一</div>
+    <div class="slogan slogan-left">左手一条龙🐲00-00-00-00</div>
+    <div class="slogan slogan-right">右手画彩虹60-60-60-60</div>
+
+    <div class="art" id="art">
+      <!-- ===================== 路飞 SVG（纯代码复刻） ===================== -->
+      <svg viewBox="0 0 600 650" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <pattern id="weave" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+            <rect width="11" height="11" fill="#f5f2e9"/>
+            <path d="M0 0 L11 11 M11 0 L0 11" stroke="#171614" stroke-width="1.3" opacity="0.50"/>
+            <path d="M0 5.5 H11" stroke="#171614" stroke-width="0.75" opacity="0.34"/>
+            <path d="M5.5 0 V11" stroke="#171614" stroke-width="0.75" opacity="0.24"/>
+          </pattern>
+
+          <pattern id="hatchDark" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
+            <rect width="6" height="6" fill="#12110f"/>
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#f5f2e9" stroke-width="1.7"/>
+          </pattern>
+
+          <pattern id="hatchLight" width="5.5" height="5.5" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+            <line x1="0" y1="0" x2="0" y2="5.5" stroke="#12110f" stroke-width="1.5" opacity="0.88"/>
+          </pattern>
+        </defs>
+
+        <rect width="600" height="650" fill="#b02a24"/>
+
+        <g id="luffy">
+          <!-- 草帽 -->
+          <g id="hat">
+            <path d="M 74 246 C 74 112 180 44 305 44 C 430 44 536 112 536 246
+                     C 536 372 430 440 305 440 C 180 440 74 372 74 246 Z"
+                  fill="url(#weave)" stroke="#12110f" stroke-width="7" stroke-linejoin="round"/>
+            <g fill="none" stroke="#12110f" opacity="0.55">
+              <path d="M 108 246 C 108 136 196 72 305 72 C 414 72 502 136 502 246"
+                    stroke-width="2.2" stroke-dasharray="14 8"/>
+              <path d="M 126 258 C 126 160 205 98 305 98 C 405 98 484 160 484 258"
+                    stroke-width="1.8" stroke-dasharray="10 7"/>
+            </g>
+            <path d="M 190 118 C 194 60 238 34 305 34 C 372 34 416 60 420 118
+                     C 380 100 230 100 190 118 Z"
+                  fill="url(#weave)" stroke="#12110f" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M 206 108 C 216 72 250 56 305 56 C 360 56 394 72 404 108"
+                  fill="none" stroke="#12110f" stroke-width="2.4" opacity="0.5" stroke-dasharray="9 6"/>
+            <path d="M 138 300 C 132 195 200 118 305 118 C 410 118 478 195 472 300
+                     C 468 385 400 438 305 438 C 210 438 142 385 138 300 Z"
+                  fill="url(#hatchDark)" opacity="0.96"/>
+            <g fill="none" stroke="#12110f" stroke-width="2" opacity="0.45">
+              <path d="M 102 320 C 116 370 150 405 190 424"/>
+              <path d="M 118 300 C 130 352 162 388 198 408"/>
+              <path d="M 498 320 C 484 370 450 405 410 424"/>
+              <path d="M 482 300 C 470 352 438 388 402 408"/>
+            </g>
+          </g>
+
+          <!-- 身体 -->
+          <g id="body">
+            <path d="M 160 430 L 450 430 L 470 650 L 140 650 Z" fill="#f8f6ef"/>
+            <path d="M 246 426 L 305 512 L 364 426 L 342 412 L 305 476 L 268 412 Z"
+                  fill="url(#hatchDark)" opacity="0.92"/>
+            <path d="M 250 394 L 240 448 L 305 486 L 370 448 L 360 394 Z"
+                  fill="url(#hatchDark)" stroke="#12110f" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M 156 438 C 188 424 222 424 248 432 L 305 504 L 282 650 L 90 650
+                     C 100 560 124 486 156 438 Z"
+                  fill="#a5231e" stroke="#12110f" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M 454 438 C 422 424 388 424 362 432 L 305 504 L 328 650 L 520 650
+                     C 510 560 486 486 454 438 Z"
+                  fill="#a5231e" stroke="#12110f" stroke-width="7" stroke-linejoin="round"/>
+            <g fill="none" stroke="#12110f" stroke-width="3" opacity="0.75" stroke-linecap="round">
+              <path d="M 176 470 C 168 520 162 570 158 620"/>
+              <path d="M 214 452 C 208 500 204 545 200 585"/>
+              <path d="M 432 470 C 440 520 446 570 450 620"/>
+              <path d="M 394 452 C 400 500 404 545 408 585"/>
+            </g>
+          </g>
+
+          <!-- 抱胸手臂 -->
+          <g id="arms">
+            <path d="M 446 462 C 488 478 506 528 500 580
+                     C 497 606 476 612 466 594
+                     C 456 572 452 538 424 516 Z"
+                  fill="#f8f6ef" stroke="#12110f" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M 80 650 C 82 590 148 552 268 546
+                     C 392 540 474 562 516 596
+                     C 538 614 532 650 512 650 Z"
+                  fill="#f8f6ef" stroke="#12110f" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M 94 650 C 102 608 164 580 270 574
+                     C 376 568 452 588 496 620 L 500 650 Z"
+                  fill="url(#hatchLight)" opacity="0.68"/>
+            <g fill="none" stroke="#12110f" stroke-width="3.2" opacity="0.55" stroke-linecap="round">
+              <path d="M 148 590 C 160 606 164 624 160 646"/>
+              <path d="M 230 568 C 246 582 252 600 250 620"/>
+              <path d="M 372 574 C 390 588 396 606 394 626"/>
+            </g>
+            <path d="M 492 512 C 526 524 540 558 530 590
+                     C 520 616 492 620 478 602
+                     C 466 586 470 556 480 536 Z"
+                  fill="#f8f6ef" stroke="#12110f" stroke-width="7" stroke-linejoin="round"/>
+            <g fill="#f8f6ef" stroke="#12110f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M 500 522 C 470 512 438 520 428 538
+                       C 421 551 433 562 450 557
+                       C 472 550 492 546 510 550 Z"/>
+              <path d="M 510 546 C 478 540 446 548 436 566
+                       C 429 579 442 589 460 583
+                       C 482 575 502 571 520 575 Z"/>
+              <path d="M 516 570 C 486 566 456 574 446 592
+                       C 439 605 452 614 470 608
+                       C 490 600 508 596 526 600 Z"/>
+              <path d="M 518 594 C 494 590 468 598 460 614
+                       C 454 626 468 634 484 628
+                       C 500 620 514 616 530 620 Z"/>
+            </g>
+            <g fill="none" stroke="#12110f" stroke-width="2.6" opacity="0.85" stroke-linecap="round">
+              <path d="M 438 540 Q 432 548 440 555"/>
+              <path d="M 446 564 Q 440 572 448 579"/>
+              <path d="M 456 590 Q 450 598 458 605"/>
+              <path d="M 470 612 Q 464 620 472 626"/>
+              <path d="M 492 536 Q 486 548 490 560"/>
+              <path d="M 500 562 Q 494 574 498 586"/>
+            </g>
+          </g>
+
+          <!-- 头部 -->
+          <g id="headWrap">
+            <path d="M 150 300
+                     L 124 240 L 168 232
+                     L 148 182 L 202 196
+                     L 214 138 L 258 184
+                     L 282 124 L 320 182
+                     L 352 120 L 380 178
+                     L 426 134 L 428 194
+                     L 474 186 L 450 240
+                     L 492 262 L 452 296
+                     L 466 340 L 426 316
+                     L 412 356 L 392 306
+                     L 212 302
+                     L 194 346 L 176 304
+                     L 142 320 Z"
+                  fill="#12110f"/>
+            <path d="M 202 262 C 178 248 158 272 164 298
+                     C 169 320 188 330 204 322 Z"
+                  fill="#f8f6ef" stroke="#12110f" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M 188 274 C 176 280 174 298 183 310"
+                  fill="none" stroke="#12110f" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M 410 280 C 430 270 444 288 439 308
+                     C 435 326 420 332 410 324 Z"
+                  fill="#f8f6ef" stroke="#12110f" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M 424 288 C 432 294 432 308 424 316"
+                  fill="none" stroke="#12110f" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M 196 248 C 190 318 222 402 305 410
+                     C 388 402 420 324 414 254
+                     C 408 198 365 168 305 168
+                     C 245 168 202 198 196 248 Z"
+                  fill="#f8f6ef" stroke="#12110f" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M 332 218 C 365 210 398 228 405 268
+                     C 398 292 380 300 366 286
+                     C 356 270 340 246 332 218 Z"
+                  fill="url(#hatchLight)" opacity="0.88"/>
+            <path d="M 388 280 C 404 300 408 340 392 370
+                     C 386 340 380 306 368 288 Z"
+                  fill="url(#hatchLight)" opacity="0.6"/>
+            <g fill="#12110f">
+              <path d="M 198 226 C 176 250 168 280 176 312
+                       C 188 292 196 262 214 244 Z"/>
+              <path d="M 224 176 C 230 218 230 252 246 286
+                       C 256 252 252 212 260 180 Z"/>
+              <path d="M 282 160 C 286 206 290 238 298 272
+                       C 310 236 312 198 316 164 Z"/>
+              <path d="M 342 160 C 350 204 358 250 370 300
+                       C 386 254 384 204 390 166 Z"/>
+              <path d="M 400 186 C 416 224 424 266 434 308
+                       C 446 266 440 220 424 188 Z"/>
+            </g>
+            <path d="M 236 252 Q 264 226 292 252"
+                  fill="none" stroke="#12110f" stroke-width="8" stroke-linecap="round"/>
+            <path d="M 228 250 Q 218 246 212 238"
+                  fill="none" stroke="#12110f" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 336 258 Q 362 236 386 260"
+                  fill="none" stroke="#12110f" stroke-width="7.5" stroke-linecap="round"/>
+            <path d="M 392 260 Q 402 256 408 248"
+                  fill="none" stroke="#12110f" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 314 288 C 305 294 305 302 316 304"
+                  fill="none" stroke="#12110f" stroke-width="4.5" stroke-linecap="round"/>
+            <g id="mouth">
+              <path d="M 224 312
+                       C 250 342 282 353 314 353
+                       C 350 353 382 343 408 322
+                       C 404 368 366 404 310 406
+                       C 254 404 223 366 224 312 Z"
+                    fill="#fbf9f4" stroke="#12110f" stroke-width="7.5" stroke-linejoin="round"/>
+              <path d="M 236 334 C 276 354 346 354 398 332"
+                    fill="none" stroke="#12110f" stroke-width="3.5" stroke-linecap="round"/>
+              <g fill="none" stroke="#12110f" stroke-width="2.6" stroke-linecap="round">
+                <path d="M 278 344 L 276 356"/>
+                <path d="M 312 351 L 312 361"/>
+                <path d="M 348 346 L 350 358"/>
+              </g>
+              <path d="M 214 300 Q 204 316 218 332"
+                    fill="none" stroke="#12110f" stroke-width="5" stroke-linecap="round"/>
+              <path d="M 416 312 Q 426 326 412 342"
+                    fill="none" stroke="#12110f" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <path d="M 282 422 Q 310 430 338 420"
+                  fill="none" stroke="#12110f" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="hint">👆 点击情绪 · 整齐划一 · 哈哈哈哈</div>
+  </div>
+
+  <p class="tip">
+    点击画面 / 按 <b>空格</b> 或 <b>回车</b> → 魔性笑声 + 抖动 + 飘字<br>
+    同目录放一张 <b>luffy.jpg</b> 会自动切换为 100% 原图（特效保留）
+  </p>
+
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const art   = document.getElementById('art');
+  let busy = false;
+
+  let audioCtx = null;
+  let master = null;
+
+  function initAudio(){
+    if(!audioCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      audioCtx = new AC();
+      master = audioCtx.createGain();
+      master.gain.value = 0.9;
+      master.connect(audioCtx.destination);
+    }
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playHaha(){
+    const ac = initAudio();
+    if(!ac){
+      if('speechSynthesis' in window){
+        const u = new SpeechSynthesisUtterance('哈哈哈哈哈');
+        u.lang = 'zh-CN'; u.pitch = 1.5; u.rate = 1.1;
+        speechSynthesis.speak(u);
+      }
+      return;
+    }
+
+    const t0 = ac.currentTime + 0.02;
+    const syl = [
+      {t:0.00, f:255, d:0.14, g:1.00},
+      {t:0.16, f:248, d:0.14, g:0.95},
+      {t:0.31, f:242, d:0.13, g:0.90},
+      {t:0.45, f:258, d:0.12, g:0.88},
+      {t:0.57, f:250, d:0.12, g:0.82},
+      {t:0.68, f:240, d:0.11, g:0.78},
+      {t:0.78, f:232, d:0.11, g:0.72},
+      {t:0.88, f:222, d:0.13, g:0.64},
+      {t:0.99, f:210, d:0.14, g:0.55}
+    ];
+
+    syl.forEach(function(s){
+      const t = t0 + s.t;
+      const osc = ac.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(s.f * 1.22, t);
+      osc.frequency.exponentialRampToValueAtTime(s.f * 0.80, t + s.d);
+
+      const bp1 = ac.createBiquadFilter();
+      bp1.type = 'bandpass';
+      bp1.frequency.setValueAtTime(880, t);
+      bp1.frequency.linearRampToValueAtTime(680, t + s.d);
+      bp1.Q.value = 4.2;
+
+      const bp2 = ac.createBiquadFilter();
+      bp2.type = 'bandpass';
+      bp2.frequency.setValueAtTime(1350, t);
+      bp2.Q.value = 6;
+
+      const g1 = ac.createGain(); g1.gain.value = 0.75;
+      const g2 = ac.createGain(); g2.gain.value = 0.32;
+      const mix = ac.createGain(); mix.gain.value = 1;
+
+      osc.connect(bp1); bp1.connect(g1); g1.connect(mix);
+      osc.connect(bp2); bp2.connect(g2); g2.connect(mix);
+
+      const env = ac.createGain();
+      const peak = 0.36 * s.g;
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(peak, t + 0.02);
+      env.gain.exponentialRampToValueAtTime(peak * 0.5, t + 0.055);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + s.d + 0.04);
+      mix.connect(env); env.connect(master);
+
+      osc.start(t);
+      osc.stop(t + s.d + 0.07);
+
+      const len = Math.floor(ac.sampleRate * 0.055);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for(let i = 0; i < len; i++){
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.6);
+      }
+      const noise = ac.createBufferSource();
+      noise.buffer = buf;
+
+      const nf = ac.createBiquadFilter();
+      nf.type = 'bandpass';
+      nf.frequency.value = 1300;
+      nf.Q.value = 1.1;
+
+      const ng = ac.createGain();
+      ng.gain.setValueAtTime(0.09 * s.g, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+
+      noise.connect(nf); nf.connect(ng); ng.connect(master);
+      noise.start(t);
+    });
+  }
+
+  const HA_TEXTS = ['哈', '哈哈', '哈哈哈', '哈哈哈哈', '哈哈哈！', '哈哈哈哈哈'];
+
+  function spawnHaha(){
+    const count = 7;
+    for(let i = 0; i < count; i++){
+      const el = document.createElement('span');
+      el.className = 'ha-float';
+      el.textContent = HA_TEXTS[Math.floor(Math.random() * HA_TEXTS.length)];
+
+      const angle = (Math.random() * 150 - 75) * Math.PI / 180;
+      const dist  = 130 + Math.random() * 190;
+      const dx = Math.sin(angle) * dist;
+      const dy = -Math.cos(angle) * dist - 30;
+
+      el.style.left = (46 + Math.random() * 12) + '%';
+      el.style.top  = (55 + Math.random() * 10) + '%';
+      el.style.fontSize = (22 + Math.random() * 26) + 'px';
+      el.style.setProperty('--dx', dx.toFixed(1) + 'px');
+      el.style.setProperty('--dy', dy.toFixed(1) + 'px');
+      el.style.setProperty('--rot', (Math.random() * 34 - 17).toFixed(1) + 'deg');
+      el.style.animationDelay = (Math.random() * 0.12).toFixed(2) + 's';
+
+      stage.appendChild(el);
+      setTimeout(function(){ el.remove(); }, 1300);
+    }
+  }
+
+  let removeTimer = null;
+
+  function trigger(){
+    if(busy) return;
+    busy = true;
+    setTimeout(function(){ busy = false; }, 420);
+
+    stage.classList.remove('laughing');
+    void stage.offsetWidth;
+    stage.classList.add('laughing');
+
+    playHaha();
+    spawnHaha();
+
+    clearTimeout(removeTimer);
+    removeTimer = setTimeout(function(){
+      stage.classList.remove('laughing');
+    }, 1150);
+  }
+
+  stage.addEventListener('click', trigger);
+  stage.addEventListener('keydown', function(e){
+    if(e.key === ' ' || e.key === 'Enter'){
+      e.preventDefault();
+      trigger();
+    }
+  });
+
+  const orig = new Image();
+  orig.onload = function(){
+    art.innerHTML = '';
+    orig.className = 'orig-img';
+    orig.alt = '路飞';
+    art.appendChild(orig);
+  };
+  orig.onerror = function(){};
+  orig.src = './luffy.jpg';
+})();
+</script>
+</body>
+</html>
+```小小ZT元婴可笑可笑
