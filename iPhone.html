@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🔴 红色加密座机 · 仅供娱乐</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 26px 16px;
+    background: radial-gradient(circle at 50% 8%, #3a1515 0%, #120505 68%);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    color: #e8c9c9;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  /* ===== 仅供娱乐标签 ===== */
+  .demo-tag {
+    padding: 5px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 120, 110, .5);
+    background: rgba(80, 10, 10, .7);
+    color: #ffb3a8;
+    font-size: 12px;
+    letter-spacing: 2px;
+    box-shadow: 0 0 16px rgba(255, 60, 50, .28);
+    text-shadow: 0 0 8px rgba(255, 90, 80, .5);
+  }
+
+  /* ============ 电话整体 ============ */
+  .phone {
+    position: relative;
+    width: min(360px, 92vw);
+  }
+
+  /* ---------- 听筒 ---------- */
+  .handset {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    margin: 0 8px -20px;
+  }
+  .earpiece {
+    width: 58px;
+    height: 70px;
+    border-radius: 50% / 46%;
+    background:
+      radial-gradient(ellipse at 38% 26%, #f25454 0%, #d02020 28%, #9a1212 60%, #5a0808 100%);
+    box-shadow:
+      inset 0 3px 5px rgba(255, 255, 255, .32),
+      inset 0 -5px 9px rgba(0, 0, 0, .45),
+      0 7px 14px rgba(0, 0, 0, .55);
+    position: relative;
+    z-index: 2;
+  }
+  .grip {
+    flex: 1;
+    height: 30px;
+    margin: 0 -10px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #d62a2a 0%, #a31313 42%, #6e0c0c 100%);
+    box-shadow:
+      inset 0 2px 3px rgba(255, 255, 255, .28),
+      inset 0 -4px 7px rgba(0, 0, 0, .42);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- 卷曲电话线 ---------- */
+  .cord {
+    position: absolute;
+    left: 22px;
+    top: 58px;
+    width: 26px;
+    height: 110px;
+    z-index: 4;
+    pointer-events: none;
+    filter: drop-shadow(1px 2px 3px rgba(0, 0, 0, .55));
+  }
+
+  /* ---------- 底座 ---------- */
+  .base {
+    position: relative;
+    z-index: 2;
+    border-radius: 34px 34px 38px 38px;
+    background:
+      linear-gradient(165deg, #d22424 0%, #a31313 32%, #7c0d0d 68%, #560707 100%);
+    box-shadow:
+      0 28px 50px rgba(0, 0, 0, .72),
+      inset 0 2px 0 rgba(255, 255, 255, .35),
+      inset 0 -10px 20px rgba(0, 0, 0, .5);
+    padding: 0 22px 22px;
+    overflow: hidden;
+  }
+  .base::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 0;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .65), transparent);
+  }
+  .base::after {
+    content: "";
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    top: 26px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(217, 180, 91, .7), transparent);
+  }
+
+  /* 听筒凹槽 */
+  .cradle {
+    height: 36px;
+    margin: 0 16px;
+    border-radius: 0 0 24px 24px;
+    background: linear-gradient(180deg, #240505 0%, #3a0909 100%);
+    box-shadow: inset 0 8px 12px rgba(0, 0, 0, .82);
+  }
+
+  .panel { padding-top: 18px; }
+
+  /* ---------- 显示屏 ---------- */
+  .screen {
+    padding: 10px 14px 12px;
+    min-height: 112px;
+    border-radius: 10px;
+    border: 2px solid #2a0606;
+    background: linear-gradient(180deg, #0f1f14 0%, #071009 100%);
+    box-shadow:
+      inset 0 4px 12px rgba(0, 0, 0, .95),
+      0 0 0 1px rgba(217, 180, 91, .22);
+    text-align: right;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  }
+  .screen .num {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #7cfc8a;
+    text-shadow: 0 0 10px rgba(100, 255, 120, .7);
+    min-height: 32px;
+    line-height: 32px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .screen .status {
+    margin-top: 4px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: #5f9c6c;
+    transition: color .2s;
+  }
+  .screen .status.ringing {
+    color: #ffd166;
+    text-shadow: 0 0 8px rgba(255, 209, 102, .8);
+    animation: pulse .5s infinite alternate;
+  }
+  @keyframes pulse { from { opacity: .35 } to { opacity: 1 } }
+
+  .screen .subtitle {
+    margin-top: 6px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: #9fd3a8;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    letter-spacing: .3px;
+    min-height: 32px;
+    text-align: left;
+    white-space: normal;
+    opacity: .95;
+    transition: color .2s, text-shadow .2s;
+  }
+  .screen .subtitle.speaking {
+    color: #dcffce;
+    text-shadow: 0 0 8px rgba(150, 255, 170, .55);
+  }
+
+  /* ---------- 加密开关 ---------- */
+  .crypto-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 14px 4px 4px;
+  }
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border: 1px solid rgba(0, 0, 0, .6);
+    border-radius: 10px;
+    background: linear-gradient(180deg, #350808, #1d0404);
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, .8),
+      0 1px 0 rgba(255, 255, 255, .12);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #ffb3a8;
+  }
+  .switch .led {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #3a0a0a;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .8);
+    transition: background .15s, box-shadow .15s;
+  }
+  .switch .led.on {
+    background: #ff3b2f;
+    box-shadow:
+      0 0 8px #ff3b2f,
+      0 0 16px rgba(255, 59, 47, .75),
+      inset 0 1px 2px rgba(255, 255, 255, .5);
+  }
+  .switch .txt { min-width: 58px; text-align: left; }
+  .crypto-row .label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #d9a3a3;
+  }
+
+  /* ---------- 按键区 ---------- */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 14px 4px 14px;
+  }
+  .key {
+    height: 52px;
+    border: 1px solid rgba(0, 0, 0, .7);
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffe6e0;
+    cursor: pointer;
+    background:
+      linear-gradient(180deg, #5c1212 0%, #3a0808 55%, #260404 100%);
+    box-shadow:
+      0 4px 0 #1a0303,
+      0 7px 12px rgba(0, 0, 0, .55),
+      inset 0 1px 0 rgba(255, 255, 255, .18);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .8);
+    transition: transform .06s ease, box-shadow .06s ease, background .06s;
+  }
+  .key:hover {
+    background: linear-gradient(180deg, #6e1616 0%, #480b0b 55%, #2e0606 100%);
+  }
+  .key:active,
+  .key.active {
+    transform: translateY(4px);
+    background: linear-gradient(180deg, #340606, #1d0303);
+    box-shadow:
+      0 0 0 #1a0303,
+      0 2px 5px rgba(0, 0, 0, .65),
+      inset 0 1px 4px rgba(0, 0, 0, .7);
+  }
+
+  /* ---------- 功能按钮 ---------- */
+  .row { display: flex; gap: 10px; margin-top: 10px; }
+  .btn {
+    flex: 1;
+    padding: 11px 6px;
+    border: 1px solid rgba(217, 180, 91, .5);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    color: #fff3d6;
+    cursor: pointer;
+    background: linear-gradient(180deg, #c9962e 0%, #8a6418 100%);
+    box-shadow: 0 3px 0 #4a320b, 0 5px 10px rgba(0, 0, 0, .45);
+    transition: transform .06s ease, box-shadow .06s ease;
+  }
+  .btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 #4a320b, 0 2px 4px rgba(0, 0, 0, .5);
+  }
+  .btn.ghost {
+    background: linear-gradient(180deg, #7c1414 0%, #4d0808 100%);
+    border-color: rgba(255, 120, 110, .35);
+    box-shadow: 0 3px 0 #2a0303, 0 5px 10px rgba(0, 0, 0, .45);
+  }
+  .btn.ghost:active {
+    box-shadow: 0 0 0 #2a0303, 0 2px 4px rgba(0, 0, 0, .5);
+  }
+
+  /* ---------- 响铃抖动 ---------- */
+  .phone.ringing { animation: shake .32s infinite; }
+  @keyframes shake {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    20%  { transform: translate(-3px, 0) rotate(-1.1deg); }
+    40%  { transform: translate(3px, 0) rotate(1.1deg); }
+    60%  { transform: translate(-2px, 0) rotate(-.7deg); }
+    80%  { transform: translate(2px, 0) rotate(.7deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+  }
+  .phone.ringing .led.on { animation: ledBlink .28s infinite alternate; }
+  @keyframes ledBlink {
+    from { background: #3a0a0a; box-shadow: inset 0 1px 2px rgba(0,0,0,.8); }
+    to   { background: #ff3b2f; box-shadow: 0 0 12px #ff3b2f, 0 0 24px rgba(255,59,47,.8); }
+  }
+
+  /* ---------- 通话中 LED 呼吸 ---------- */
+  .phone.talking .led.on {
+    background: #3bff7a;
+    box-shadow: 0 0 10px #3bff7a, 0 0 20px rgba(59, 255, 122, .6);
+    animation: ledTalk .5s infinite alternate;
+  }
+  @keyframes ledTalk { from { opacity: .45 } to { opacity: 1 } }
+
+  .hint {
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: .5px;
+    color: #9c7777;
+    text-align: center;
+    line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+
+  <div class="demo-tag">仅供娱乐 · 模拟演示</div>
+
+  <div class="phone" id="phone">
+    <!-- 听筒 -->
+    <div class="handset">
+      <div class="earpiece"></div>
+      <div class="grip"></div>
+      <div class="earpiece"></div>
+    </div>
+
+    <!-- 卷曲电话线 -->
+    <svg class="cord" viewBox="0 0 30 130" preserveAspectRatio="none">
+      <path d="M15 0
+               C 3 7, 27 14, 15 21
+               C 3 28, 27 35, 15 42
+               C 3 49, 27 56, 15 63
+               C 3 70, 27 77, 15 84
+               C 3 91, 27 98, 15 105
+               C 3 112, 27 119, 15 126"
+            fill="none" stroke="#4a0808" stroke-width="4" stroke-linecap="round"/>
+      <path d="M15 0
+               C 3 7, 27 14, 15 21
+               C 3 28, 27 35, 15 42
+               C 3 49, 27 56, 15 63
+               C 3 70, 27 77, 15 84
+               C 3 91, 27 98, 15 105
+               C 3 112, 27 119, 15 126"
+            fill="none" stroke="rgba(255,180,160,.25)" stroke-width="1.5"
+            stroke-linecap="round" transform="translate(-1,-1)"/>
+    </svg>
+
+    <!-- 底座 -->
+    <div class="base">
+      <div class="cradle"></div>
+
+      <div class="panel">
+        <div class="screen">
+          <div class="num" id="num">—</div>
+          <div class="status" id="status">🔒 加密线路就绪</div>
+          <div class="subtitle" id="subtitle"></div>
+        </div>
+
+        <div class="crypto-row">
+          <button class="switch" id="encSwitch" type="button">
+            <span class="led on" id="encLed"></span>
+            <span class="txt" id="encTxt">加密 ON</span>
+          </button>
+          <span class="label">ENCRYPTED LINE</span>
+        </div>
+
+        <div class="keypad" id="keypad"></div>
+
+        <div class="row">
+          <button class="btn" id="btnA">模拟拨 606060</button>
+          <button class="btn" id="btnB">模拟拨 000000</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="btnHang">挂断 / 清除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+<script>
+/* =========================================================
+   1. 音频引擎
+   ========================================================= */
+let ac = null;
+function ctx() {
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ac = new AC();
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+
+/* ---- DTMF 双音多频 ---- */
+const DTMF = {
+  '1': [697, 1209], '2': [697, 1336], '3': [697, 1477],
+  '4': [770, 1209], '5': [770, 1336], '6': [770, 1477],
+  '7': [852, 1209], '8': [852, 1336], '9': [852, 1477],
+  '*': [941, 1209], '0': [941, 1336], '#': [941, 1477]
+};
+const KEY_ORDER = ['1','2','3','4','5','6','7','8','9','*','0','#'];
+const MAGIC = ['606060', '000000'];
+
+/* ---- 按键音（加密时叠加高频脉冲） ---- */
+function playDTMF(key, dur = 0.13) {
+  const c = ctx();
+  const f = DTMF[key];
+  if (!f) return;
+  const t = c.currentTime;
+
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.17, t + 0.004);
+  g.gain.setValueAtTime(0.17, t + dur - 0.01);
+  g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  g.connect(c.destination);
+
+  f.forEach(freq => {
+    const o = c.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    o.connect(g);
+    o.start(t);
+    o.stop(t + dur + 0.03);
+  });
+
+  if (encrypted) {
+    const t2 = c.currentTime;
+    const n = c.createOscillator();
+    n.type = 'square';
+    n.frequency.setValueAtTime(2100, t2);
+    n.frequency.exponentialRampToValueAtTime(3400, t2 + dur);
+    const ng = c.createGain();
+    ng.gain.setValueAtTime(0.0001, t2);
+    ng.gain.linearRampToValueAtTime(0.045, t2 + 0.008);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t2 + dur);
+    n.connect(ng);
+    ng.connect(c.destination);
+    n.start(t2);
+    n.stop(t2 + dur + 0.02);
+  }
+}
+
+/* ---- 金属铃音 ---- */
+function ringBurst(start, dur) {
+  const c = ctx();
+
+  const out = c.createGain();
+  out.gain.setValueAtTime(0.0001, start);
+  out.gain.linearRampToValueAtTime(1, start + 0.015);
+  out.gain.setValueAtTime(1, start + dur - 0.06);
+  out.gain.linearRampToValueAtTime(0.0001, start + dur);
+  out.connect(c.destination);
+
+  const trem = c.createGain();
+  trem.gain.value = 0.45;
+
+  const lfo = c.createOscillator();
+  lfo.type = 'sine';
+  lfo.frequency.value = 24;
+  const lfoG = c.createGain();
+  lfoG.gain.value = 0.35;
+  lfo.connect(lfoG);
+  lfoG.connect(trem.gain);
+  lfo.start(start);
+  lfo.stop(start + dur + 0.06);
+
+  const parts = [
+    [1100, 1.00],
+    [1480, 0.75],
+    [1790, 0.55],
+    [2350, 0.35],
+    [3100, 0.18]
+  ];
+  parts.forEach(([freq, amp]) => {
+    const o = c.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    const g = c.createGain();
+    g.gain.value = amp * 0.16;
+    o.connect(g);
+    g.connect(trem);
+    o.start(start);
+    o.stop(start + dur + 0.06);
+  });
+
+  trem.connect(out);
+}
+
+/* ---- 接通“咔哒”声 ---- */
+function playConnectClick() {
+  const c = ctx();
+  const t = c.currentTime;
+  const o = c.createOscillator();
+  o.type = 'square';
+  o.frequency.setValueAtTime(920, t);
+  o.frequency.exponentialRampToValueAtTime(480, t + 0.06);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.09, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  o.connect(g);
+  g.connect(c.destination);
+  o.start(t);
+  o.stop(t + 0.11);
+
+  const o2 = c.createOscillator();
+  o2.type = 'square';
+  o2.frequency.setValueAtTime(620, t + 0.09);
+  const g2 = c.createGain();
+  g2.gain.setValueAtTime(0.0001, t + 0.09);
+  g2.gain.linearRampToValueAtTime(0.05, t + 0.095);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+  o2.connect(g2);
+  g2.connect(c.destination);
+  o2.start(t + 0.09);
+  o2.stop(t + 0.17);
+}
+
+/* =========================================================
+   2. 随机台词库（仅供娱乐）
+   ========================================================= */
+const OPENERS = [
+  '喂，这里是加密线路，请讲。',
+  '喂？信号接通了，请说话。',
+  '喂，我是接线员，加密通道已建立。',
+  '喂，听得到吗？我这边显示是安全线路。',
+  '喂，确认一下，是加密频道对吧？'
+];
+const MIDDLES = [
+  '目标已经出发了，按计划行动。',
+  '文件我放在老地方，记得去取。',
+  '刚才有人来过，不过已经走了。',
+  '暗号还是老样子，别记错了。',
+  '明天上午十点，还是那个位置。',
+  '线路不太稳，我重复一遍。',
+  '你那边声音有点小，换个地方说。',
+  '情况有变化，先别急着动手。',
+  '钱已经到账，剩下的你自己处理。',
+  '有人在听，说话注意点。',
+  '这件事先别告诉第三个人。',
+  '时间改到下午，具体我稍后再发。',
+  '东西收到没有？收到就回个暗号。',
+  '我把地址念一遍，你记好了。'
+];
+const CLOSERS = [
+  '好，保持联系，挂了。',
+  '注意安全，回头再联系。',
+  '就这样，别回拨这个号码。',
+  '完毕，挂断。',
+  '先这样，有情况我会再找你。'
+];
+
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+function buildScript() {
+  const lines = [pick(OPENERS)];
+  const middleCount = 1 + Math.floor(Math.random() * 2);
+  const used = new Set();
+  for (let i = 0; i < middleCount; i++) {
+    let m, guard = 0;
+    do {
+      m = pick(MIDDLES);
+      guard++;
+    } while (used.has(m) && guard < 20);
+    used.add(m);
+    lines.push(m);
+  }
+  lines.push(pick(CLOSERS));
+  return lines;
+}
+
+/* =========================================================
+   3. 语音合成：中文 TTS + 模拟人声兜底
+   ========================================================= */
+let speechWarmed = false;
+function warmSpeech() {
+  if (speechWarmed) return;
+  speechWarmed = true;
+  if (!('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.getVoices();          // 触发语音包加载
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    u.lang = 'zh-CN';
+    speechSynthesis.speak(u);             // 在用户手势中“解锁”
+  } catch (e) {}
+}
+if ('speechSynthesis' in window) {
+  speechSynthesis.onvoiceschanged = () => {};
+}
+
+function zhVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const vs = speechSynthesis.getVoices();
+  return (
+    vs.find(v => /zh[-_]CN/i.test(v.lang)) ||
+    vs.find(v => v.lang && v.lang.toLowerCase().startsWith('zh')) ||
+    null
+  );
+}
+
+/* ---- 模拟人声：Web Audio 共振峰合成 ---- */
+let gibberishNodes = [];
+function stopGibberish() {
+  gibberishNodes.forEach(n => {
+    try { n.stop(0); } catch (e) {}
+  });
+  gibberishNodes = [];
+}
+
+function gibberish(text, onDone) {
+  const c = ctx();
+  const clean = text.replace(/[「」『』，。？！、,.?!：:；;\s]/g, '');
+  const syllables = Math.max(3, Math.min(26, Math.round(clean.length * 0.72)));
+
+  const t0 = c.currentTime + 0.05;
+  let t = t0;
+  let lastEnd = t0;
+
+  /* 输出总线 */
+  const master = c.createGain();
+  master.gain.value = 0.75;
+  master.connect(c.destination);
+
+  /* 三个共振峰带通滤波器（并联） */
+  const makeFormant = (q, gain) => {
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = q;
+    const g = c.createGain();
+    g.gain.value = gain;
+    f.connect(g);
+    g.connect(master);
+    return f;
+  };
+  const f1 = makeFormant(1.6, 1.00);   // 第一共振峰
+  const f2 = makeFormant(2.4, 0.62);   // 第二共振峰
+  const f3 = makeFormant(4.0, 0.26);   // 第三共振峰
+
+  /* 音节循环 */
+  for (let i = 0; i < syllables; i++) {
+    const dur = 0.085 + Math.random() * 0.105;
+    const baseF = 92 + Math.random() * 58;             // 男声基频
+    const p1 = 420 + Math.random() * 680;              // 第一共振峰
+    const p2 = 1080 + Math.random() * 880;             // 第二共振峰
+    const p3 = 2280 + Math.random() * 720;             // 第三共振峰
+
+    const o = c.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(baseF, t);
+    o.frequency.linearRampToValueAtTime(
+      baseF * (0.90 + Math.random() * 0.22), t + dur
+    );
+
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(1, t + 0.014);
+    g.gain.setValueAtTime(1, t + dur - 0.024);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+
+    o.connect(g);
+    g.connect(f1);
+    g.connect(f2);
+    g.connect(f3);
+
+    f1.frequency.setValueAtTime(p1, t);
+    f2.frequency.setValueAtTime(p2, t);
+    f3.frequency.setValueAtTime(p3, t);
+
+    o.start(t);
+    o.stop(t + dur + 0.025);
+    gibberishNodes.push(o);
+
+    lastEnd = t + dur;
+    t += dur + 0.012 + Math.random() * 0.038;
+  }
+
+  const totalMs = Math.max(400, (lastEnd - t0) * 1000 + 260);
+  setTimeout(() => {
+    gibberishNodes = [];
+    onDone();
+  }, totalMs);
+}
+
+/* ---- 单句播报：TTS 优先，失败自动切模拟人声 ---- */
+function speakLine(text, onDone) {
+  let started = false;
+  let finished = false;
+  let done = false;
+  let safetyTimer = null;
+
+  const doneFn = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(safetyTimer);
+    onDone();
+  };
+
+  const useGibberish = () => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(safetyTimer);
+    if ('speechSynthesis' in window) {
+      try { speechSynthesis.cancel(); } catch (e) {}
+    }
+    gibberish(text, doneFn);
+  };
+
+  if (!('speechSynthesis' in window)) {
+    useGibberish();
+    return;
+  }
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang   = 'zh-CN';
+  u.rate   = 1.05;
+  u.pitch  = 0.95;
+  u.volume = 1;
+  const v = zhVoice();
+  if (v) u.voice = v;
+
+  u.onstart = () => { started = true; };
+  u.onend   = () => {
+    if (finished) return;
+    finished = true;
+    doneFn();
+  };
+  u.onerror = () => { useGibberish(); };
+
+  /* 安全计时：600ms 内没真正开始发音 → 切换模拟人声 */
+  safetyTimer = setTimeout(() => {
+    if (!started && !finished) useGibberish();
+  }, 600);
+
+  try {
+    speechSynthesis.speak(u);
+  } catch (e) {
+    useGibberish();
+  }
+}
+
+/* =========================================================
+   4. 界面元素
+   ========================================================= */
+const numEl      = document.getElementById('num');
+const statusEl   = document.getElementById('status');
+const subtitleEl = document.getElementById('subtitle');
+const phoneEl    = document.getElementById('phone');
+const keypadEl   = document.getElementById('keypad');
+const encSwitch  = document.getElementById('encSwitch');
+const encLed     = document.getElementById('encLed');
+const encTxt     = document.getElementById('encTxt');
+
+KEY_ORDER.forEach(k => {
+  const b = document.createElement('button');
+  b.className = 'key';
+  b.dataset.key = k;
+  b.textContent = k;
+  b.addEventListener('click', () => {
+    if (busy) return;
+    pressKey(k);
+  });
+  keypadEl.appendChild(b);
+});
+
+/* =========================================================
+   5. 状态
+   ========================================================= */
+let dialed    = '';
+let busy      = false;
+let ringing   = false;
+let encrypted = true;
+
+let callActive = false;
+let callToken  = 0;
+let callStart  = 0;
+let callTimer  = null;
+
+let ringTimer       = null;
+let pendingRing     = null;
+let autoAnswerTimer = null;
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function idleStatus() {
+  return encrypted ? '🔒 加密线路就绪' : '普通线路就绪';
+}
+
+function updateEncUI() {
+  encLed.classList.toggle('on', encrypted);
+  encTxt.textContent = encrypted ? '加密 ON' : '加密 OFF';
+  if (!ringing && !busy && !callActive) {
+    statusEl.textContent = idleStatus();
+    statusEl.classList.remove('ringing');
+  }
+}
+
+/* =========================================================
+   6. 按键
+   ========================================================= */
+function pressKey(key) {
+  ctx();          // 同步解锁音频
+  warmSpeech();   // 同步解锁语音
+
+  if (callActive) hangup();
+  if (ringing) stopRing();
+
+  const btn = keypadEl.querySelector(`[data-key="${key}"]`);
+  if (btn) {
+    btn.classList.add('active');
+    setTimeout(() => btn.classList.remove('active'), 110);
+  }
+
+  playDTMF(key);
+
+  if (dialed.length >= 12) return;
+  dialed += key;
+  numEl.textContent = dialed;
+  statusEl.textContent = encrypted ? '🔒 加密拨号中…' : '拨号中…';
+  statusEl.classList.remove('ringing');
+
+  checkDial();
+}
+
+function checkDial() {
+  if (!MAGIC.includes(dialed)) return;
+  clearTimeout(pendingRing);
+  pendingRing = setTimeout(() => {
+    if (MAGIC.includes(dialed) && !ringing && !callActive) startRing();
+  }, 420);
+}
+
+/* =========================================================
+   7. 响铃 → 自动接通
+   ========================================================= */
+function startRing() {
+  if (ringing) return;
+  ringing = true;
+  phoneEl.classList.add('ringing');
+  statusEl.textContent = encrypted ? '🔔 加密来电响铃…' : '🔔 来电响铃…';
+  statusEl.classList.add('ringing');
+  subtitleEl.textContent = '';
+  subtitleEl.classList.remove('speaking');
+  ringCycle();
+
+  clearTimeout(autoAnswerTimer);
+  autoAnswerTimer = setTimeout(connectCall, 4200);
+}
+
+function ringCycle() {
+  if (!ringing) return;
+  const c = ctx();
+  const t = c.currentTime + 0.04;
+  ringBurst(t, 0.75);
+  ringBurst(t + 0.95, 0.75);
+  ringTimer = setTimeout(ringCycle, 3400);
+}
+
+function stopRing() {
+  ringing = false;
+  clearTimeout(ringTimer);
+  clearTimeout(autoAnswerTimer);
+  phoneEl.classList.remove('ringing');
+  statusEl.classList.remove('ringing');
+}
+
+/* ---------- 自动接通 ---------- */
+async function connectCall() {
+  if (!ringing) return;
+  stopRing();
+
+  const token = ++callToken;
+  playConnectClick();
+  statusEl.textContent = '📞 接通中…';
+
+  await sleep(520);
+  if (token !== callToken) return;
+
+  callActive = true;
+  phoneEl.classList.add('talking');
+  startCallTimer();
+  speakLines(token);
+}
+
+/* ---------- 通话计时 ---------- */
+function startCallTimer() {
+  callStart = Date.now();
+  const update = () => {
+    const s  = Math.floor((Date.now() - callStart) / 1000);
+    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    statusEl.textContent = `📞 通话中 ${mm}:${ss}`;
+  };
+  update();
+  clearInterval(callTimer);
+  callTimer = setInterval(update, 500);
+}
+
+/* ---------- 随机台词播报 ---------- */
+function speakLines(token) {
+  const lines = buildScript();
+  let i = 0;
+
+  const speakNext = () => {
+    if (token !== callToken) return;
+
+    if (i >= lines.length) {
+      setTimeout(() => finishCall(token), 1200);
+      return;
+    }
+
+    const text = lines[i++];
+    subtitleEl.textContent = '「' + text + '」';
+    subtitleEl.classList.add('speaking');
+
+    speakLine(text, () => {
+      if (token !== callToken) return;
+      subtitleEl.classList.remove('speaking');
+      setTimeout(speakNext, 320);
+    });
+  };
+
+  speakNext();
+}
+
+/* ---------- 对方说完自动挂断 ---------- */
+async function finishCall(token) {
+  if (token !== callToken || !callActive) return;
+  callActive = false;
+  clearInterval(callTimer);
+  phoneEl.classList.remove('talking');
+  statusEl.textContent = '📞 对方已挂断';
+  subtitleEl.textContent = '';
+  subtitleEl.classList.remove('speaking');
+
+  await sleep(1300);
+  if (token !== callToken) return;
+  resetToIdle();
+}
+
+function resetToIdle() {
+  clearInterval(callTimer);
+  dialed = '';
+  numEl.textContent = '—';
+  statusEl.textContent = idleStatus();
+  statusEl.classList.remove('ringing');
+  subtitleEl.textContent = '';
+  subtitleEl.classList.remove('speaking');
+  phoneEl.classList.remove('ringing', 'talking');
+}
+
+/* =========================================================
+   8. 挂断 / 自动拨号
+   ========================================================= */
+function hangup() {
+  callToken++;
+  callActive = false;
+
+  clearTimeout(pendingRing);
+  clearTimeout(autoAnswerTimer);
+  clearInterval(callTimer);
+  clearTimeout(ringTimer);
+
+  stopGibberish();
+  if ('speechSynthesis' in window) {
+    try { speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  ringing = false;
+  busy = false;
+  dialed = '';
+  numEl.textContent = '—';
+  statusEl.textContent = idleStatus();
+  statusEl.classList.remove('ringing');
+  subtitleEl.textContent = '';
+  subtitleEl.classList.remove('speaking');
+  phoneEl.classList.remove('ringing', 'talking');
+}
+
+async function autoDial(number) {
+  if (busy || callActive) return;
+  busy = true;
+
+  // 关键：在用户手势上下文中立即解锁音频与语音
+  ctx();
+  warmSpeech();
+
+  clearTimeout(pendingRing);
+  stopRing();
+  dialed = '';
+  numEl.textContent = '—';
+  statusEl.textContent = encrypted ? '🔒 加密拨号中…' : '拨号中…';
+  subtitleEl.textContent = '';
+  subtitleEl.classList.remove('speaking');
+
+  await sleep(320);
+
+  for (const ch of number) {
+    if (!busy) return;
+    pressKey(ch);
+    await sleep(290);
+  }
+
+  busy = false;
+}
+
+encSwitch.addEventListener('click', () => {
+  encrypted = !encrypted;
+  updateEncUI();
+  if (busy) {
+    statusEl.textContent = encrypted ? '🔒 加密拨号中…' : '拨号中…';
+  }
+  if (ringing) {
+    statusEl.textContent = encrypted ? '🔔 加密来电响铃…' : '🔔 来电响铃…';
+  }
+});
+
+document.getElementById('btnA').addEventListener('click', () => autoDial('606060'));
+document.getElementById('btnB').addEventListener('click', () => autoDial('000000'));
+document.getElementById('btnHang').addEventListener('click', hangup);
+
+/* =========================================================
+   9. 键盘支持
+   ========================================================= */
+document.addEventListener('keydown', e => {
+  if (e.repeat) return;
+
+  if (e.key === 'Escape' || e.key === 'Backspace') {
+    hangup();
+    e.preventDefault();
+    return;
+  }
+  if (e.key.length === 1 && '0123456789*#'.includes(e.key)) {
+    if (busy) return;
+    pressKey(e.key);
+    e.preventDefault();
+  }
+});
+
+/* 初始化 */
+updateEncUI();
+</script>
+</body>
+</html>
