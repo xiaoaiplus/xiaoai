@@ -920,7 +920,7 @@ function startCallTimer() {
     const s  = Math.floor((Date.now() - callStart) / 1000);
     const mm = String(Math.floor(s / 60)).padStart(2, '0');
     const ss = String(s % 60).padStart(2, '0');
-    statusEl.textContent = `📞 通话中 ${mm}:${ss}`;
+    statusEl.textContent = `📞 通话中(ᗜ ˰ ᗜ) ​喝下烧麦▪上劲大 ${mm}:${ss}`;
   };
   update();
   clearInterval(callTimer);
@@ -960,7 +960,7 @@ async function finishCall(token) {
   callActive = false;
   clearInterval(callTimer);
   phoneEl.classList.remove('talking');
-  statusEl.textContent = '📞 对方已挂断(ᗜ ˰ ᗜ) ​喝下烧麦▪上劲大';
+  statusEl.textContent = '📞 对方已挂断';
   subtitleEl.textContent = '';
   subtitleEl.classList.remove('speaking');
 
