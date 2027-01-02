@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>七重盲盒 · 稀世珍藏</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #ffd54a;
+    --gold-l: #fff6c2;
+    --gold-d: #a8781f;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -10%, #2b1a4a 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% 105%, #3a1030 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 10% 90%, #10203a 0%, transparent 60%),
+      #06040c;
+    color: #f5e6c8;
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 16px 90px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* 背景星尘 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,213,74,.55), transparent),
+      radial-gradient(1px 1px at 78% 12%, rgba(255,255,255,.4), transparent),
+      radial-gradient(1.5px 1.5px at 34% 72%, rgba(255,213,74,.35), transparent),
+      radial-gradient(1px 1px at 64% 86%, rgba(255,255,255,.35), transparent),
+      radial-gradient(1px 1px at 90% 55%, rgba(255,213,74,.4), transparent),
+      radial-gradient(1.5px 1.5px at 5% 62%, rgba(255,255,255,.3), transparent),
+      radial-gradient(1px 1px at 46% 32%, rgba(255,255,255,.25), transparent);
+    pointer-events: none;
+    animation: starTwinkle 6s ease-in-out infinite;
+  }
+  @keyframes starTwinkle {
+    0%, 100% { opacity: .8; }
+    50% { opacity: .35; }
+  }
+
+  /* ========== 头部 ========== */
+  .hero {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 8px;
+  }
+
+  .hero-line {
+    width: 200px;
+    height: 1px;
+    margin: 0 auto 26px;
+    background: linear-gradient(90deg, transparent, rgba(255,213,74,.8), transparent);
+    position: relative;
+  }
+  .hero-line::after {
+    content: '';
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 7px; height: 7px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: var(--gold);
+    box-shadow: 0 0 12px var(--gold);
+  }
+
+  .title {
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: clamp(32px, 6vw, 56px);
+    letter-spacing: .28em;
+    padding-left: .28em;
+    font-weight: 700;
+    background: linear-gradient(180deg, #fffdf0 0%, #ffd54a 38%, #b8860b 68%, #ffe9a0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 26px rgba(255,213,74,.45));
+  }
+
+  .subtitle {
+    margin-top: 14px;
+    font-size: 12px;
+    letter-spacing: .42em;
+    padding-left: .42em;
+    color: rgba(255,213,74,.62);
+  }
+
+  .hint {
+    margin-top: 24px;
+    font-size: 13px;
+    letter-spacing: .2em;
+    color: rgba(245,230,200,.5);
+    animation: hintPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes hintPulse {
+    0%, 100% { opacity: .45; }
+    50% { opacity: 1; }
+  }
+
+  /* ========== 盲盒网格 ========== */
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 26px;
+    margin-top: 46px;
+    max-width: 1000px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .blind-box {
+    position: relative;
+    width: 164px;
+    height: 192px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform .45s cubic-bezier(.2,.8,.3,1.2);
+  }
+  .blind-box:hover { transform: translateY(-12px) scale(1.03); }
+  .blind-box:hover .box-glow { opacity: 1; }
+  .blind-box:hover .box-face { border-color: rgba(255,213,74,.85); }
+
+  .box-glow {
+    position: absolute;
+    inset: -34px;
+    background: radial-gradient(circle, rgba(255,213,74,.4), transparent 68%);
+    opacity: 0;
+    filter: blur(12px);
+    transition: opacity .45s;
+    pointer-events: none;
+  }
+
+  .box-face {
+    position: relative;
+    width: 100%; height: 100%;
+    border-radius: 14px;
+    background: linear-gradient(150deg, #2b1a46 0%, #150c26 46%, #251339 100%);
+    border: 1px solid rgba(255,213,74,.28);
+    box-shadow:
+      0 16px 36px rgba(0,0,0,.7),
+      inset 0 1px 0 rgba(255,255,255,.09),
+      inset 0 -34px 54px rgba(0,0,0,.6);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color .4s, box-shadow .4s;
+  }
+
+  /* 扫光 */
+  .box-face::after {
+    content: '';
+    position: absolute;
+    top: -60%; left: -60%;
+    width: 220%; height: 220%;
+    background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.15) 50%, transparent 58%);
+    animation: shine 5s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes shine {
+    0%   { transform: translateX(-72%); }
+    100% { transform: translateX(72%); }
+  }
+
+  /* 四角装饰 */
+  .corner {
+    position: absolute;
+    width: 15px; height: 15px;
+    border: 2px solid rgba(255,213,74,.5);
+  }
+  .corner.tl { top: 9px; left: 9px; border-right: 0; border-bottom: 0; border-radius: 4px 0 0 0; }
+  .corner.tr { top: 9px; right: 9px; border-left: 0; border-bottom: 0; border-radius: 0 4px 0 0; }
+  .corner.bl { bottom: 9px; left: 9px; border-right: 0; border-top: 0; border-radius: 0 0 0 4px; }
+  .corner.br { bottom: 9px; right: 9px; border-left: 0; border-top: 0; border-radius: 0 0 4px 0; }
+
+  .box-num {
+    position: absolute;
+    top: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .22em;
+    padding-left: .22em;
+    color: rgba(255,213,74,.55);
+  }
+
+  .box-q {
+    font-size: 62px;
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(180deg, #fffbe8 0%, #ffd54a 45%, #a8781f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 16px rgba(255,213,74,.55));
+    animation: qFloat 3.2s ease-in-out infinite;
+  }
+  @keyframes qFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-7px) scale(1.06); }
+  }
+
+  .box-tag {
+    position: absolute;
+    bottom: 22px;
+    font-size: 10px;
+    letter-spacing: .5em;
+    padding-left: .5em;
+    color: rgba(255,213,74,.5);
+  }
+
+  /* 已开启标记 */
+  .blind-box.opened::after {
+    content: '✓';
+    position: absolute;
+    top: -9px; right: -9px;
+    width: 27px; height: 27px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fff6c2, #ffd54a 40%, #c9922a);
+    color: #180c28;
+    font-size: 14px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 18px rgba(255,213,74,.85);
+    z-index: 5;
+    animation: popIn .4s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0) rotate(-90deg); }
+    to   { transform: scale(1) rotate(0deg); }
+  }
+
+  .blind-box.opened .box-face {
+    border-color: rgba(255,213,74,.7);
+    box-shadow:
+      0 16px 36px rgba(0,0,0,.7),
+      0 0 26px rgba(255,213,74,.28),
+      inset 0 1px 0 rgba(255,255,255,.12);
+  }
+
+  /* 抖动 */
+  .blind-box.shaking {
+    animation: shake .55s cubic-bezier(.36,.07,.19,.97);
+  }
+  @keyframes shake {
+    0%, 100% { transform: translate(0,0) rotate(0); }
+    15% { transform: translate(-6px,-4px) rotate(-4deg) scale(1.04); }
+    30% { transform: translate(6px,4px) rotate(4deg) scale(1.06); }
+    45% { transform: translate(-5px,3px) rotate(-3deg) scale(1.04); }
+    60% { transform: translate(5px,-3px) rotate(3deg) scale(1.05); }
+    80% { transform: translate(-2px,2px) rotate(-1deg) scale(1.02); }
+  }
+
+  /* ========== 弹窗 ========== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4,2,10,.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .45s ease;
+    z-index: 100;
+    padding: 20px;
+  }
+  .overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .prize-card {
+    --accent: #ffd54a;
+    position: relative;
+    width: min(92vw, 400px);
+    padding: 36px 30px 32px;
+    border-radius: 22px;
+    background: linear-gradient(165deg, #221436 0%, #0e0718 62%, #1a0f2c 100%);
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow:
+      0 0 90px color-mix(in srgb, var(--accent) 30%, transparent),
+      0 34px 90px rgba(0,0,0,.85),
+      inset 0 1px 0 rgba(255,255,255,.08);
+    text-align: center;
+    transform: scale(.72) translateY(36px);
+    opacity: 0;
+    transition: transform .55s cubic-bezier(.2,.9,.3,1.35), opacity .45s ease;
+    overflow: hidden;
+  }
+  .overlay.show .prize-card {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+
+  /* 旋转光边 */
+  .prize-card::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 24px;
+    background: conic-gradient(from 0deg,
+      var(--accent), transparent 25%, var(--accent) 50%,
+      transparent 75%, var(--accent));
+    filter: blur(10px);
+    opacity: .42;
+    z-index: -1;
+    animation: spin 7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 顶部光晕 */
+  .prize-card::after {
+    content: '';
+    position: absolute;
+    top: -40%; left: 50%;
+    width: 260px; height: 260px;
+    transform: translateX(-50%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent), transparent 68%);
+    pointer-events: none;
+    opacity: .55;
+  }
+
+  .rarity {
+    display: inline-block;
+    padding: 5px 18px;
+    font-size: 11px;
+    letter-spacing: .24em;
+    padding-left: calc(18px + .24em);
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    position: relative;
+    z-index: 2;
+  }
+
+  .prize-art {
+    width: 190px;
+    height: 190px;
+    margin: 14px auto 6px;
+    position: relative;
+    z-index: 2;
+    animation: artIn .7s cubic-bezier(.2,1.2,.4,1) both;
+    animation-delay: .12s;
+  }
+  .prize-art svg { width: 100%; height: 100%; display: block; }
+  @keyframes artIn {
+    from { opacity: 0; transform: scale(.6) rotate(-8deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0); }
+  }
+
+  .prize-name {
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    padding-left: .16em;
+    margin-top: 6px;
+    background: linear-gradient(180deg, #fffdf0, var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    position: relative;
+    z-index: 2;
+  }
+
+  .prize-en {
+    font-size: 10px;
+    letter-spacing: .36em;
+    padding-left: .36em;
+    color: color-mix(in srgb, var(--accent) 70%, transparent);
+    margin-top: 8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .prize-desc {
+    font-size: 13px;
+    line-height: 1.9;
+    color: rgba(245,230,200,.62);
+    margin-top: 16px;
+    letter-spacing: .06em;
+    position: relative;
+    z-index: 2;
+  }
+
+  .again-btn {
+    margin-top: 24px;
+    padding: 12px 40px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    color: var(--accent);
+    font-size: 13px;
+    letter-spacing: .3em;
+    padding-left: calc(40px + .3em);
+    cursor: pointer;
+    transition: all .32s ease;
+    position: relative;
+    z-index: 2;
+    font-family: inherit;
+  }
+  .again-btn:hover {
+    background: var(--accent);
+    color: #12081e;
+    box-shadow: 0 0 30px var(--accent);
+    transform: translateY(-2px);
+  }
+
+  /* 粒子爆发 */
+  .sparks {
+    position: fixed;
+    left: 50%; top: 50%;
+    width: 0; height: 0;
+    pointer-events: none;
+    z-index: 120;
+  }
+  .sparks i {
+    position: absolute;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    animation: sparkFly 1.3s cubic-bezier(.15,.6,.3,1) forwards;
+  }
+  @keyframes sparkFly {
+    0%   { transform: translate(0,0) scale(1.2); opacity: 1; }
+    100% { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; }
+  }
+
+  /* ========== 主题色 ========== */
+  .theme-gold  { --accent: #ffd54a; }
+  .theme-gray  { --accent: #9a9aa8; }
+  .theme-blue  { --accent: #4aa8e8; }
+  .theme-red   { --accent: #ff5f4a; }
+  .theme-jade  { --accent: #3ecf8e; }
+  .theme-amber { --accent: #e0a94a; }
+
+  /* ========== SVG 动画 ========== */
+  .dragon-path {
+    filter: drop-shadow(0 0 8px rgba(255,213,74,.85));
+  }
+  .dragon-flow {
+    stroke-dasharray: 24 96;
+    animation: dragonFlow 1.9s linear infinite;
+  }
+  @keyframes dragonFlow {
+    to { stroke-dashoffset: -120; }
+  }
+  .dragon-head {
+    transform-origin: 150px 44px;
+    animation: headBob 2.8s ease-in-out infinite;
+  }
+  @keyframes headBob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-5px) rotate(3deg); }
+  }
+  .orb {
+    transform-origin: 150px 150px;
+    animation: orbPulse 1.7s ease-in-out infinite;
+  }
+  .orb-glow {
+    transform-origin: 150px 150px;
+    animation: orbGlow 1.7s ease-in-out infinite;
+  }
+  @keyframes orbPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.4); opacity: .7; }
+  }
+  @keyframes orbGlow {
+    0%, 100% { transform: scale(1); opacity: .22; }
+    50%      { transform: scale(1.35); opacity: .55; }
+  }
+  .halo-pulse { animation: haloPulse 3.2s ease-in-out infinite; }
+  @keyframes haloPulse {
+    0%, 100% { opacity: .55; }
+    50%      { opacity: 1; }
+  }
+
+  .dust { animation: dustFall 4.2s linear infinite; }
+  @keyframes dustFall {
+    0%   { transform: translateY(-30px); opacity: 0; }
+    25%  { opacity: .85; }
+    100% { transform: translateY(70px); opacity: 0; }
+  }
+
+  .seal-glow { animation: sealGlow 2.6s ease-in-out infinite; }
+  @keyframes sealGlow {
+    0%, 100% { opacity: .25; }
+    50%      { opacity: .7; }
+  }
+
+  .eagle-float { animation: eagleFloat 3.4s ease-in-out infinite; transform-origin: 150px 150px; }
+  @keyframes eagleFloat {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-10px) rotate(2deg); }
+  }
+
+  .smurf-float { animation: smurfFloat 3s ease-in-out infinite; transform-origin: 150px 160px; }
+  @keyframes smurfFloat {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+    50%      { transform: translateY(-9px) rotate(1.5deg); }
+  }
+
+  .spirit-glow { animation: spiritGlow 2.4s ease-in-out infinite; }
+  @keyframes spiritGlow {
+    0%, 100% { opacity: .12; }
+    50%      { opacity: .32; }
+  }
+
+  @media (max-width: 640px) {
+    .grid { gap: 18px; }
+    .blind-box { width: 132px; height: 156px; }
+    .box-q { font-size: 48px; }
+    .prize-art { width: 156px; height: 156px; }
+    .prize-name { font-size: 25px; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-line"></div>
+    <h1 class="title">七重盲盒</h1>
+    <p class="subtitle">SEVEN MYSTERIES · 稀世珍藏</p>
+    <p class="hint">点击任意盲盒 · 开启你的命运</p>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="overlay" id="overlay">
+    <div class="prize-card" id="card"></div>
+  </div>
+  <div class="sparks" id="sparks"></div>
+
+<script>
+/* =========================================================
+   奖池数据
+   ========================================================= */
+const PRIZES = [
+  /* ---------- 01 生肖 · 龙（动态） ---------- */
+  {
+    name: '生肖 · 龙',
+    en: 'ZODIAC DRAGON',
+    rarity: '至尊限定 · SSS',
+    theme: 'gold',
+    desc: '金龙盘旋，云气流转。岁在甲辰，呈祥纳福，龙行天下，万事兴隆。',
+    art: `
+    <svg viewBox="0 0 300 300">
+      <defs>
+        <linearGradient id="dGold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#fffbe0"/>
+          <stop offset="32%"  stop-color="#ffd54a"/>
+          <stop offset="64%"  stop-color="#c9922a"/>
+          <stop offset="100%" stop-color="#fff0a0"/>
+        </linearGradient>
+        <radialGradient id="dHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#ffd54a" stop-opacity=".42"/>
+          <stop offset="100%" stop-color="#ffd54a" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <circle cx="150" cy="150" r="140" fill="url(#dHalo)" class="halo-pulse"/>
+
+      <!-- 龙身 -->
+      <path class="dragon-path"
+        d="M150 44 C 216 44 258 90 258 142 C 258 200 210 250 150 250 C 96 250 46 208 46 152 C 46 102 82 64 128 64 C 160 64 182 84 182 114"
+        fill="none" stroke="url(#dGold)" stroke-width="17"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- 流动高光 -->
+      <path class="dragon-flow"
+        d="M150 44 C 216 44 258 90 258 142 C 258 200 210 250 150 250 C 96 250 46 208 46 152 C 46 102 82 64 128 64 C 160 64 182 84 182 114"
+        fill="none" stroke="#fffdf0" stroke-width="5"
+        stroke-linecap="round" stroke-opacity=".92"/>
+
+      <!-- 龙首 -->
+      <g class="dragon-head">
+        <path d="M132 34 L118 8 L146 26" fill="none" stroke="url(#dGold)"
+              stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M168 34 L182 8 L154 26" fill="none" stroke="url(#dGold)"
+              stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="150" cy="46" r="23" fill="url(#dGold)"/>
+        <circle cx="141" cy="44" r="4.4" fill="#1a0f2a"/>
+        <circle cx="159" cy="44" r="4.4" fill="#1a0f2a"/>
+        <circle cx="142.4" cy="42.6" r="1.7" fill="#fff"/>
+        <circle cx="160.4" cy="42.6" r="1.7" fill="#fff"/>
+      </g>
+
+      <!-- 龙珠 -->
+      <circle cx="150" cy="150" r="28" fill="#ffd54a" opacity=".3" class="orb-glow"/>
+      <circle cx="150" cy="150" r="12" fill="#fffdf0" class="orb"/>
+    </svg>`
+  },
+
+  /* ---------- 02 空 ---------- */
+  {
+    name: '空',
+    en: 'THE VOID',
+    rarity: '空白 · 寂寞限定',
+    theme: 'gray',
+    desc: '盒盖掀开，内里空空如也。尘埃落定，万籁俱寂——也许，空即是万有。',
+    art: `
+    <svg viewBox="0 0 300 300">
+      <defs>
+        <linearGradient id="eBox" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%"   stop-color="#3a3a48"/>
+          <stop offset="100%" stop-color="#15151c"/>
+        </linearGradient>
+        <linearGradient id="eLid" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#2a2a35"/>
+          <stop offset="100%" stop-color="#1a1a22"/>
+        </linearGradient>
+      </defs>
+
+      <circle cx="150" cy="150" r="130" fill="#8a8a9a" opacity=".07"/>
+
+      <!-- 飘落尘埃 -->
+      <g class="dust">
+        <circle cx="108" cy="70" r="2.2" fill="#9a9aa8" opacity=".7"/>
+        <circle cx="146" cy="55" r="1.5" fill="#9a9aa8" opacity=".5"/>
+        <circle cx="186" cy="80" r="2"   fill="#9a9aa8" opacity=".6"/>
+        <circle cx="128" cy="95" r="1.4" fill="#9a9aa8" opacity=".45"/>
+        <circle cx="172" cy="100" r="1.8" fill="#9a9aa8" opacity=".5"/>
+      </g>
+
+      <!-- 盒内暗影 -->
+      <ellipse cx="150" cy="164" rx="74" ry="26" fill="#08080e"/>
+
+      <!-- 打开的盒盖 -->
+      <path d="M78 164 L58 112 L202 112 L222 164 Z" fill="url(#eLid)"
+            stroke="#4a4a5c" stroke-width="2" stroke-linejoin="round"/>
+
+      <!-- 盒体 -->
+      <path d="M78 164 L222 164 L242 256 L58 256 Z" fill="url(#eBox)"
+            stroke="#4a4a5c" stroke-width="2" stroke-linejoin="round"/>
+
+      <!-- 蛛网 -->
+      <path d="M202 112 L242 256" stroke="#5a5a6a" stroke-width="1" opacity=".35"/>
+      <path d="M58 112 L222 164" stroke="#5a5a6a" stroke-width="1" opacity=".2"/>
+
+      <!-- 空字 -->
+      <text x="150" y="234" text-anchor="middle"
+            font-family="Songti SC, STSong, serif" font-size="46"
+            fill="#6a6a7a" opacity=".55" letter-spacing="6">空</text>
+    </svg>`
+  },
+
+  /* ---------- 03 龙 ---------- */
+  {
+    name: '龙',
+    en: 'THE DRAGON',
+    rarity: '传说 · SS',
+    theme: 'gold',
+    desc: '龍行四海，气吞山河。真龙现世，风云为之变色，天地为之俯首。',
+    art: `
+    <svg viewBox="0 0 300 300">
+      <defs>
+        <linearGradient id="lGold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#fffbe0"/>
+          <stop offset="40%"  stop-color="#ffd54a"/>
+          <stop offset="72%"  stop-color="#b8860b"/>
+          <stop offset="100%" stop-color="#ffe9a0"/>
+        </linearGradient>
+        <radialGradient id="lHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#ffd54a" stop-opacity=".35"/>
+          <stop offset="100%" stop-color="#ffd54a" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <circle cx="150" cy="150" r="140" fill="url(#lHalo)"/>
+
+      <!-- 外圈 -->
+      <circle cx="150" cy="150" r="126" fill="none"
+              stroke="url(#lGold)" stroke-width="1.5" opacity=".35"
+              stroke-dasharray="7 9" class="seal-glow"/>
+      <circle cx="150" cy="150" r="112" fill="none"
+              stroke="url(#lGold)" stroke-width="2.5" opacity=".55"/>
+
+      <!-- 龙纹角饰 -->
+      <path d="M150 22 L162 44 L150 38 L138 44 Z" fill="url(#lGold)" opacity=".85"/>
+      <path d="M150 278 L162 256 L150 262 L138 256 Z" fill="url(#lGold)" opacity=".85"/>
+
+      <!-- 龍字 -->
+      <text x="150" y="212" text-anchor="middle"
+            font-family="Songti SC, STSong, SimSun, serif"
+            font-size="180" font-weight="700"
+            fill="url(#lGold)"
+            style="filter: drop-shadow(0 0 18px rgba(255,213,74,.7));">龍</text>
+    </svg>`
+  },
+
+  /* ---------- 04 蓝精灵 ---------- */
+  {
+    name: '蓝精灵',
+    en: 'BLUE SPRITE',
+    rarity: '稀有 · SR',
+    theme: 'blue',
+    desc: '来自雾隐森林的蓝色小精灵，帽尖沾着晨露。它挥一挥手，便带来清凉与好运。',
+    art: `
+    <svg viewBox="0 0 300 300">
+      <defs>
+        <radialGradient id="bSkin" cx="38%" cy="28%" r="78%">
+          <stop offset="0%"   stop-color="#a8e4ff"/>
+          <stop offset="55%"  stop-color="#5cb3ea"/>
+          <stop offset="100%" stop-color="#2a72be"/>
+        </radialGradient>
+      </defs>
+
+      <circle cx="150" cy="150" r="124" fill="#4aa8e8" opacity=".12" class="spirit-glow"/>
+
+      <g class="smurf-float">
+        <!-- 帽子 -->
+        <path d="M104 94 Q150 6 196 94 Z" fill="#fdfdfd"/>
+        <circle cx="150" cy="24" r="14" fill="#fdfdfd"/>
+
+        <!-- 头 -->
+        <circle cx="150" cy="132" r="56" fill="url(#bSkin)"/>
+
+        <!-- 眼睛 -->
+        <ellipse cx="130" cy="126" rx="11" ry="14" fill="#ffffff"/>
+        <ellipse cx="170" cy="126" rx="11" ry="14" fill="#ffffff"/>
+        <circle cx="131" cy="128" r="6.2" fill="#14213d"/>
+        <circle cx="171" cy="128" r="6.2" fill="#14213d"/>
+        <circle cx="133" cy="125.5" r="2" fill="#ffffff"/>
+        <circle cx="173" cy="125.5" r="2" fill="#ffffff"/>
+
+        <!-- 眉毛 -->
+        <path d="M118 108 Q130 101 142 108" stroke="#1a4a80" stroke-width="4"
+              fill="none" stroke-linecap="round"/>
+        <path d="M158 108 Q170 101 182 108" stroke="#1a4a80" stroke-width="4"
+              fill="none" stroke-linecap="round"/>
+
+        <!-- 微笑 -->
+        <path d="M133 150 Q150 165 167 150" stroke="#14213d" stroke-width="4.5"
+              fill="none" stroke-linecap="round"/>
+
+        <!-- 腮红 -->
+        <ellipse cx="110" cy="146" rx="10" ry="6" fill="#ff9ec4" opacity=".45"/>
+        <ellipse cx="190" cy="146" rx="10" ry="6" fill="#ff9ec4" opacity=".45"/>
+
+        <!-- 身体 -->
+        <path d="M110 186 Q150 172 190 186 L196 266 Q150 282 104 266 Z" fill="url(#bSkin)"/>
+
+        <!-- 白裤 -->
+        <path d="M108 234 Q150 222 192 234 L190 268 Q150 282 110 268 Z" fill="#fdfdfd"/>
+      </g>
+    </svg>`
+  },
+
+  /* ---------- 05 皇帝帝玺 ---------- */
+  {
+    name: '皇帝帝玺',
+    en: 'IMPERIAL SEAL',
+    rarity: '至尊限定 · SSS',
+    theme: 'jade',
+    desc: '受命于天，既寿永昌。玉质温润，螭钮盘踞，执此一玺，可号令天下。',
+    art: `
+    <svg viewBox="0 0 300 300">
+      <defs>
+        <linearGradient id="jade" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#9ff5cf"/>
+          <stop offset="35%"  stop-color="#3ecf8e"/>
+          <stop offset="70%"  stop-color="#1e8a5a"/>
+          <stop offset="100%" stop-color="#7ee8b0"/>
+        </linearGradient>
+        <linearGradient id="jadeTop" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%"   stop-color="#c7ffe4"/>
+          <stop offset="100%" stop-color="#2eaa72"/>
+        </linearGradient>
+        <radialGradient id="jadeHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#3ecf8e" stop-opacity=".4"/>
+          <stop offset="100%" stop-color="#3ecf8e" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <circle cx="150" cy="150" r="138" fill="url(#jadeHalo)" class="seal-glow"/>
+
+      <!-- 印泥 -->
+      <ellipse cx="150" cy="248" rx="86" ry="18" fill="#c0392b" opacity=".28"/>
+      <ellipse cx="150" cy="248" rx="64" ry="12" fill="#c0392b" opacity=".2"/>
+
+      <!-- 玺身 -->
+      <path d="M86 132 L214 132 L214 226 Q150 244 86 226 Z" fill="url(#jade)"
+            stroke="#1e8a5a" stroke-width="2" stroke-linejoin="round"/>
+
+      <!-- 玺顶 -->
+      <path d="M96 132 Q150 44 204 132 Z" fill="url(#jadeTop)"
+            stroke="#2eaa72" stroke-width="2" stroke-linejoin="round"/>
+
+      <!-- 螭钮 -->
+      <circle cx="150" cy="64" r="17" fill="url(#jadeTop)" stroke="#2eaa72" stroke-width="2"/>
+      <path d="M134 74 Q118 62 124 50" stroke="url(#jadeTop)" stroke-width="7"
+            fill="none" stroke-linecap="round"/>
+      <path d="M166 74 Q182 62 176 50" stroke="url(#jadeTop)" stroke-width="7"
+            fill="none" stroke-linecap="round"/>
+
+      <!-- 印文框 -->
+      <rect x="104" y="152" width="92" height="62" rx="5"
+            fill="none" stroke="#0d3b2b" stroke-width="2.5" opacity=".55"/>
+
+      <!-- 印文 -->
+      <text x="150" y="182" text-anchor="middle"
+            font-family="Songti SC, STSong, SimSun, serif"
+            font-size="22" letter-spacing="2"
+            fill="#0d3b2b" opacity=".72">受命于天</text>
+      <text x="150" y="206" text-anchor="middle"
+            font-family="Songti SC, STSong, SimSun, serif"
+            font-size="22" letter-spacing="2"
+            fill="#0d3b2b" opacity=".72">既寿永昌</text>
+
+      <!-- 高光 -->
+      <path d="M98 140 L118 140 L108 216 L90 214 Z" fill="#ffffff" opacity=".22"/>
+    </svg>`
+  },
+
+  /* ---------- 06 红精灵 ---------- */
+  {
+    name: '红精灵',
+    en: 'CRIMSON SPRITE',
+    rarity: '稀有 · SR',
+    theme: 'red',
+    desc: '赤焰凝成的精灵，通体如熔金般灼热。它走过的地方，厄运尽数燃尽。',
+    art: `
+    <svg viewBox="0 0 300 300">
+      <defs>
+        <radialGradient id="rSkin" cx="38%" cy="28%" r="78%">
+          <stop offset="0%"   stop-color="#ffc0a8"/>
+          <stop offset="55%"  stop-color="#ff6b52"/>
+          <stop offset="100%" stop-color="#b02a1e"/>
+        </radialGradient>
+        <radialGradient id="rHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#ff5f4a" stop-opacity=".38"/>
+          <stop offset="100%" stop-color="#ff5f4a" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <circle cx="150" cy="150" r="124" fill="url(#rHalo)" class="spirit-glow"/>
+
+      <g class="smurf-float">
+        <!-- 火焰帽子 -->
+        <path d="M104 94 Q150 6 196 94 Z" fill="#ff4b32"/>
+        <path d="M132 60 Q150 18 168 60 Q150 46 132 60 Z" fill="#ffb28a" opacity=".85"/>
+        <circle cx="150" cy="24" r="14" fill="#ff8a6a"/>
+        <circle cx="150" cy="24" r="8" fill="#fff0c0" opacity=".8"/>
+
+        <!-- 头 -->
+        <circle cx="150" cy="132" r="56" fill="url(#rSkin)"/>
+
+        <!-- 眼睛 -->
+        <ellipse cx="130" cy="126" rx="11" ry="14" fill="#ffffff"/>
+        <ellipse cx="170" cy="126" rx="11" ry="14" fill="#ffffff"/>
+        <circle cx="131" cy="128" r="6.2" fill="#3a0a06"/>
+        <circle cx="171" cy="128" r="6.2" fill="#3a0a06"/>
+        <circle cx="133" cy="125.5" r="2" fill="#ffffff"/>
+        <circle cx="173" cy="125.5" r="2" fill="#ffffff"/>
+
+        <!-- 眉毛 -->
+        <path d="M118 106 Q130 100 142 107" stroke="#8a1f14" stroke-width="4"
+              fill="none" stroke-linecap="round"/>
+        <path d="M158 107 Q170 100 182 106" stroke="#8a1f14" stroke-width="4"
+              fill="none" stroke-linecap="round"/>
+
+        <!-- 微笑 -->
+        <path d="M133 150 Q150 165 167 150" stroke="#3a0a06" stroke-width="4.5"
+              fill="none" stroke-linecap="round"/>
+
+        <!-- 腮红 -->
+        <ellipse cx="110" cy="146" rx="10" ry="6" fill="#ffb0a0" opacity=".55"/>
+        <ellipse cx="190" cy="146" rx="10" ry="6" fill="#ffb0a0" opacity=".55"/>
+
+        <!-- 身体 -->
+        <path d="M110 186 Q150 172 190 186 L196 266 Q150 282 104 266 Z" fill="url(#rSkin)"/>
+
+        <!-- 火焰纹 -->
+        <path d="M120 200 Q132 214 124 232" stroke="#ffd0b0" stroke-width="5"
+              fill="none" stroke-linecap="round" opacity=".8"/>
+        <path d="M180 200 Q168 214 176 232" stroke="#ffd0b0" stroke-width="5"
+              fill="none" stroke-linecap="round" opacity=".8"/>
+
+        <!-- 裤子 -->
+        <path d="M108 234 Q150 222 192 234 L190 268 Q150 282 110 268 Z" fill="#fff0d8"/>
+      </g>
+    </svg>`
+  },
+
+  /* ---------- 07 熬鹰 ---------- */
+  {
+    name: '熬鹰',
+    en: 'THE GOLDEN EAGLE',
+    rarity: '史诗 · SSR',
+    theme: 'amber',
+    desc: '熬鹰展翅，鹰击长空。唯有熬过黑夜与孤寂，方能驯服野性，成就不凡。',
+    art: `
+    <svg viewBox="0 0 300 300">
+      <defs>
+        <linearGradient id="eWing" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%"   stop-color="#a8823f"/>
+          <stop offset="100%" stop-color="#3e2a16"/>
+        </linearGradient>
+        <linearGradient id="eBody" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%"   stop-color="#6a4d2a"/>
+          <stop offset="100%" stop-color="#3a2713"/>
+        </linearGradient>
+        <radialGradient id="eHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#e0a94a" stop-opacity=".38"/>
+          <stop offset="100%" stop-color="#e0a94a" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <circle cx="150" cy="150" r="134" fill="url(#eHalo)" class="seal-glow"/>
+
+      <g class="eagle-float">
+        <!-- 左翼 -->
+        <path d="M150 132 C 112 98 68 90 22 102
+                 C 62 114 74 140 78 172
+                 C 100 150 126 150 150 158 Z"
+              fill="url(#eWing)" stroke="#8a6a3f" stroke-width="1.5" stroke-linejoin="round"/>
+
+        <!-- 右翼 -->
+        <path d="M150 132 C 188 98 232 90 278 102
+                 C 238 114 226 140 222 172
+                 C 200 150 174 150 150 158 Z"
+              fill="url(#eWing)" stroke="#8a6a3f" stroke-width="1.5" stroke-linejoin="round"/>
+
+        <!-- 翼羽纹 -->
+        <path d="M92 108 Q86 140 88 164" stroke="#d8b070" stroke-width="1.6"
+              fill="none" opacity=".5"/>
+        <path d="M126 122 Q122 146 124 158" stroke="#d8b070" stroke-width="1.6"
+              fill="none" opacity=".5"/>
+        <path d="M208 108 Q214 140 212 164" stroke="#d8b070" stroke-width="1.6"
+              fill="none" opacity=".5"/>
+        <path d="M174 122 Q178 146 176 158" stroke="#d8b070" stroke-width="1.6"
+              fill="none" opacity=".5"/>
+
+        <!-- 尾羽 -->
+        <path d="M150 206 L132 262 L150 248 L168 262 Z" fill="#2e1f10"/>
+
+        <!-- 身体 -->
+        <ellipse cx="150" cy="170" rx="27" ry="46" fill="url(#eBody)"/>
+
+        <!-- 爪 -->
+        <path d="M140 212 L135 238 M160 212 L165 238"
+              stroke="#e8a020" stroke-width="5" stroke-linecap="round"/>
+        <path d="M135 238 L128 244 M135 238 L141 246"
+              stroke="#e8a020" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M165 238 L172 244 M165 238 L159 246"
+              stroke="#e8a020" stroke-width="3.5" stroke-linecap="round"/>
+
+        <!-- 头 -->
+        <circle cx="150" cy="118" r="24" fill="#f5ecd8"/>
+
+        <!-- 眼 -->
+        <circle cx="141" cy="114" r="4.6" fill="#12100c"/>
+        <circle cx="159" cy="114" r="4.6" fill="#12100c"/>
+        <circle cx="142.6" cy="112.4" r="1.7" fill="#ffffff"/>
+        <circle cx="160.6" cy="112.4" r="1.7" fill="#ffffff"/>
+
+        <!-- 喙 -->
+        <path d="M150 124 L168 146 L150 141 L132 146 Z" fill="#e8a020"/>
+        <path d="M150 124 L150 141" stroke="#b87a10" stroke-width="1.6"/>
+      </g>
+    </svg>`
+  }
+];
+
+/* =========================================================
+   渲染盲盒
+   ========================================================= */
+const grid = document.getElementById('grid');
+const overlay = document.getElementById('overlay');
+const card = document.getElementById('card');
+const sparks = document.getElementById('sparks');
+
+PRIZES.forEach((prize, i) => {
+  const box = document.createElement('div');
+  box.className = 'blind-box';
+  box.innerHTML = `
+    <div class="box-glow"></div>
+    <div class="box-face">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+      <span class="box-num">${String(i + 1).padStart(2, '0')}</span>
+      <span class="box-q">?</span>
+      <span class="box-tag">盲 盒</span>
+    </div>
+  `;
+  box.addEventListener('click', () => openBox(box, i));
+  grid.appendChild(box);
+});
+
+/* =========================================================
+   开盒逻辑
+   ========================================================= */
+let busy = false;
+
+function openBox(el, index) {
+  if (busy) return;
+  busy = true;
+
+  el.classList.add('shaking');
+
+  setTimeout(() => {
+    el.classList.remove('shaking');
+    el.classList.add('opened');
+    showPrize(index);
+    setTimeout(() => { busy = false; }, 320);
+  }, 560);
+}
+
+function showPrize(index) {
+  const p = PRIZES[index];
+
+  card.className = 'prize-card theme-' + p.theme;
+  card.innerHTML = `
+    <div class="rarity">${p.rarity}</div>
+    <div class="prize-art">${p.art}</div>
+    <h2 class="prize-name">${p.name}</h2>
+    <p class="prize-en">${p.en}</p>
+    <p class="prize-desc">${p.desc}</p>
+    <button class="again-btn">再抽一次</button>
+  `;
+
+  card.querySelector('.again-btn').addEventListener('click', closeOverlay);
+
+  overlay.classList.add('show');
+  burstSparks(p.theme);
+}
+
+function closeOverlay() {
+  overlay.classList.remove('show');
+}
+
+overlay.addEventListener('click', (e) => {
+  if (e.target === overlay) closeOverlay();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeOverlay();
+});
+
+/* =========================================================
+   粒子爆发
+   ========================================================= */
+const THEME_COLORS = {
+  gold:  ['#ffd54a', '#fff6c2', '#ffb400'],
+  gray:  ['#9a9aa8', '#c8c8d4', '#6a6a7a'],
+  blue:  ['#4aa8e8', '#a8e4ff', '#2a72be'],
+  red:   ['#ff5f4a', '#ffb0a0', '#e02a10'],
+  jade:  ['#3ecf8e', '#9ff5cf', '#1e8a5a'],
+  amber: ['#e0a94a', '#ffd98a', '#b87a10']
+};
+
+function burstSparks(theme) {
+  const colors = THEME_COLORS[theme] || THEME_COLORS.gold;
+  sparks.innerHTML = '';
+
+  const count = 46;
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('i');
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.35;
+    const dist  = 130 + Math.random() * 250;
+    const size  = 3 + Math.random() * 7;
+
+    s.style.setProperty('--x', Math.cos(angle) * dist + 'px');
+    s.style.setProperty('--y', Math.sin(angle) * dist + 'px');
+    s.style.width  = size + 'px';
+    s.style.height = size + 'px';
+    s.style.background = colors[Math.floor(Math.random() * colors.length)];
+    s.style.boxShadow = '0 0 12px ' + colors[0];
+    s.style.animationDelay = (Math.random() * 0.14) + 's';
+
+    sparks.appendChild(s);
+  }
+
+  setTimeout(() => { sparks.innerHTML = ''; }, 1700);
+}
+</script>
+</body>
+</html>
